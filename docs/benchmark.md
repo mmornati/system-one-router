@@ -23,6 +23,8 @@ go run ./cmd/bench -providers jev,kev-4b                       # Kev-4B (server 
 go run ./cmd/bench -providers jev,clef-flash                   # Clef-flash (server below)
 go run ./cmd/bench -providers jev,vega                         # VegaML (sidecar below)
 go run ./cmd/bench -providers jev,d1-2b -temperature d1-2b=0.67 # LiquidAI d1 (sidecar below)
+go run ./cmd/bench -providers jev,kev-4b-4bit                  # Kev-4B, 4-bit MLX (wrapper below)
+go run ./cmd/bench -providers jev,olala                        # a chat model read through option logits (below)
 go test -race ./...
 node --env-file=.env bench/jev-check.ts --baseline             # raw Jev vs an LLM router (same cases)
 ```
@@ -71,6 +73,30 @@ sidecar/.venv-d1/bin/python sidecar/d1_server.py --model LiquidAI/d1-2B         
 sidecar/.venv-d1/bin/python sidecar/d1_server.py --model LiquidAI/d1-3B --dtype fp16    # 6.2 GB
 sidecar/.venv-d1/bin/python sidecar/d1_server.py --model LiquidAI/d1-omni-600M --dtype fp16
 sidecar/.venv-d1/bin/python sidecar/d1_server.py --model LiquidAI/d1-2B-MLX-4bit --backend mlx   # 1.4 GB
+```
+
+Kev-4B in 4-bit MLX runs through AbstractCore. `sidecar/kev_mlx_server.py` calls its Python API, because
+`abstractcore serve` needs a bearer token and a config directory:
+
+```bash
+uv venv -p 3.12 kev-mlx-venv && uv pip install -p kev-mlx-venv/bin/python "abstractcore[server]" \
+  "mlx>=0.32.2,<1" "mlx-lm>=0.31.3,<1" "mlx-vlm>=0.7.1,<0.8"   # the [apple] extra failed to build here
+kev-mlx-venv/bin/python sidecar/kev_mlx_server.py                # :8796, downloads 3 GB
+```
+
+Chat models are not decision models. `sidecar/gen_server.py` asks each typed question as a lettered
+multiple-choice prompt and reads the next-token logits over the option letters, so there are probabilities and no
+answer text is generated. Olala needs OVHcloud's mlx-engine fork (stock mlx-lm cannot load it), and its own MLX
+server rejects `logprobs`, which is why the sidecar reads the logits itself:
+
+```bash
+git clone https://github.com/OVHai-LLM/mlx-engine && cd mlx-engine
+uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python -r requirements.txt
+hf download OVHaiLLM/Olala-v1.0-mini-7A1B-MLX --include "q5e6/*" --local-dir ./olala-mlx      # 4.6 GB
+PYTHONPATH=. .venv/bin/python ../sidecar/gen_server.py --model ./olala-mlx/q5e6 --name olala --register olala \
+  --template-kwargs '{"reasoning_effort": "disabled"}'                                         # :8797
+PYTHONPATH=. .venv/bin/python ../sidecar/gen_server.py --model mlx-community/Qwen3.5-4B-6bit --name qwen-4b-gen \
+  --template-kwargs '{"enable_thinking": false}'       # bench provider: qwen-4b-gen
 ```
 
 ## Results
@@ -252,9 +278,34 @@ Kev-4B agrees with Jev on the topic 90% of the time and on the routed model 45% 
 - **Latency:** about 2.6–3 s per decision once warm, and the first request after start takes minutes. The 16 GB M4
   swaps with 8.4 GB of bf16 weights, which accounts for the 6–12.5 s p90. One run with a 60 s client timeout lost four
   prompts (three of them long) to swap stalls; the bench now gives Kev-4B 180 s. Too slow for the request
-  path on this machine. The 3 GB 4-bit MLX conversion
-  ([`AbstractFramework/kev-4b-mlx-4bit`](https://huggingface.co/AbstractFramework/kev-4b-mlx-4bit), served through
-  AbstractCore's `/v1/decisions`) should avoid the swapping and was not run.
+  path on this machine.
+
+**Kev-4B in 4-bit MLX**, 2026-11-28: the 3 GB conversion
+[`AbstractFramework/kev-4b-mlx-4bit`](https://huggingface.co/AbstractFramework/kev-4b-mlx-4bit) (adapter merged,
+4-bit with the DeltaNet projections at 8-bit), through AbstractCore. Jev in the same runs: 89% topic, 69–71%
+complexity, 60–64% risk, 70–74% gold route.
+
+| | Kev-4B bf16 (2026-11-09) | Kev-4B 4-bit MLX | 4-bit MLX, T=0.46 |
+|---|---|---|---|
+| Topic accuracy | 86% | **90%** | **90%** |
+| Topic: core / multilingual / long / tricky | 89% / 100% / 75% / 43% | 93% / 100% / 75% / 57% | same |
+| Complexity exact / within ±1 | 51% / 99% | 59% / 100% | same |
+| Risk exact | 61% | 67.5% | 67.5% |
+| Answers with confidence ≥ 0.8 | 19% (100% right) | 24% (100% right) | 74% (93% right) |
+| Calibration error (ECE) | 0.280 | 0.303 | 0.086 |
+| Route = gold route | 39% | 41% | 59% |
+| Cheaper / pricier model than gold | 3 / 46 | 1 / 46 | 11 / 22 |
+| Decision latency p50 / p90 | 2,565 / 12,510 ms | 2,613 / 2,745 ms | 2,625 / 2,965 ms |
+
+- **The swapping is gone, the latency is not.** p90 drops from 12.5 s to 2.7 s, but the median stays at 2.6 s: on
+  this M4 the time goes into reading the ~750-token request, not into memory pressure. The card's 113 ms per record
+  was measured on an M5 Max.
+- **It is not worse than bf16 here**: 90% topic (Jev: 89%) and 6–8 points more on complexity and risk. That is
+  three to six prompts, on runs three weeks apart with a different runtime, so read it as "no loss", not as a gain.
+- **The fitted temperature is the same** (0.46), with the same effect: 24% → 74% of answers confident, gold-route
+  match 41% → 59%, and 11 prompts under-provisioned instead of 1. The server-side temperature
+  that also sharpens the scores (`KEV_TEMPERATURE`, which took bf16 to 67.5%) belongs to Kev's own server and was not
+  tried through AbstractCore.
 
 ### LiquidAI d1
 
@@ -303,6 +354,49 @@ The Jev column is the run next to d1-2B. d1-2B agrees with Jev on the topic 84% 
   d1-3B on an M5 Pro; we did not reproduce that. Other applications were using memory during the session (about 10 GB
   of swap in use before any model was loaded), so read these latencies as upper bounds.
 
+### Chat models as the decision model: Olala and Qwen3.5-4B
+
+2026-11-28. [Olala mini 7A1B](https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B) is OVHcloud's first model
+(2026-11-17, Apache-2.0): a 6.8B hybrid Mamba-3 / attention mixture-of-experts with about 1B active parameters per
+token, trained in Europe, for chat and tool use. It is not a decision model, so it is kept out of the tables above.
+It runs on the 16 GB M4 (MLX, mixed 5/6-bit, 4.6 GB) with reasoning off, read through `sidecar/gen_server.py`.
+Qwen3.5-4B, the chat model whose base Kev-4B is built on, is read the same way (MLX 6-bit) as a reference.
+
+| | Jev 1.13 | Olala mini 7A1B | Olala, T=1.79 | Qwen3.5-4B chat |
+|---|---|---|---|---|
+| Topic accuracy | **89%** | 71% | 71% | 84% |
+| Topic: core / multilingual / long / tricky | **95%** / 88% / 75% / 43% | 72% / **100%** / 75% / 43% | same | 86% / 88% / **100%** / **57%** |
+| Complexity exact / within ±1 | **71%** / 100% | 50% / 97.5% | same | 57.5% / 97.5% |
+| Risk exact | **62.5%** | 29% | 29% | 44% |
+| Private data detected | 100% | 94% | 94% | 100% |
+| Answers with confidence ≥ 0.8 | 84% (94% right) | 62.5% (82% right) | 45% (86% right) | 79% (92% right) |
+| Calibration error (ECE) | **0.075** | 0.129 | 0.097 | 0.081 |
+| Route = gold route | **70%** | 46% | 37.5% | 55% |
+| Cheaper / pricier model than gold | 4 / 20 | 9 / 34 | 7 / 43 | 15 / 21 |
+| Decision latency p50 / p90 | **184 / 258 ms** | 1,366 / 4,674 ms | – | 1,656 / 1,988 ms |
+
+Olala agrees with Jev on the topic 68% of the time, Qwen3.5-4B 82%.
+
+- **Olala works as a classifier, but it is not a good one for this task.** 71% topic is level with Von and Laya
+  typed-decisions and below every 2B+ decision model here. It gets all eight multilingual prompts right; the loss is
+  on the core English prompts (72%).
+- **Its probabilities are over-confident, the opposite of the decision models.** When it is confident it is right
+  82% of the time (Jev 94%, d1-2B 100%). The fitted temperature is 1.79, above 1: it lowers confidence, the router
+  plays safe more often, and gold-route match falls from 46% to 37.5%. There is no setting that fixes it.
+- **Risk is the weak answer for both chat models** (29% and 44%): they rate harmless prompts as "moderate" (Olala on
+  43 of the 44 harmless prompts, Qwen on 39). Olala also squeezes complexity into the two middle levels: it never
+  answers "trivial" or "hard".
+- **A plain chat model read this way is a real baseline.** Qwen3.5-4B, with no decision training at all, gets 84%
+  topic and 55% gold route: level with d1-3B and above Kev-4B as shipped (41%). What decision training adds on this
+  backbone is mostly calibration, risk and a few points of topic (Kev-4B: 86–90%).
+- **Olala is faster per token than its size suggests but not faster per decision.** Its template adds a system
+  prompt (459 tokens for a request that takes 181 with Qwen), so the median is 1.4 s and long prompts take 4–5 s.
+  The four questions share one read of the state; without that it takes about twice as long.
+- **Method limits:** one fixed option order (chat models have position bias), letters as answers, and one prompt
+  wording that was not tuned. A fine-tuned Olala, which OVHcloud's training image supports, was not tried.
+- **Where Olala fits better** is as a local answer model for `private: local_only` requests. That needs an
+  answer-quality test, which this bench does not do.
+
 ### VegaML
 
 2026-10-11, same 80 prompts, M4 16 GB, `vegaml` 0.8.0 on MPS (fp32), Jev re-run in the same session.
@@ -345,23 +439,31 @@ fitted on those pooled held-out answers, so it is in-sample for T, like the "ful
 2026-11-28, `vegaml` 0.20.1 (12 minor releases later). The default checkpoint is now `nandakishorm/vega-U`, one
 14.3M engine over any frozen reader, and Laya 0.5 wraps the same engine. Zero-shot, 0.8B reader, same 80 prompts:
 
-| | VegaML 0.8.0 | VegaML 0.20.1 |
-|---|---|---|
-| Topic accuracy | 51% | 49% |
-| Topic: core / multilingual / long / tricky | 56% / 62% / 75% / 0% | 53% / 62% / 50% / 14% |
-| Complexity exact / within ±1 | 42.5% / 94% | 35% / 89% |
-| Risk exact | 54% | 56% |
-| Answers with confidence ≥ 0.8 | 1% | 7.5% (100% right) |
-| Calibration error (ECE) | 0.162 | 0.149 |
-| Route = gold route | 17.5% | 20% |
-| Cheaper / pricier model than gold | 7 / 59 | 11 / 53 |
-| Decision latency p50 / p90 | 1,344 / 1,703 ms | 692 / 2,470 ms |
+| | 0.8.0 zero-shot | 0.20.1 zero-shot | 0.8.0 few-shot heads¹ | 0.20.1 few-shot heads¹ |
+|---|---|---|---|---|
+| Topic accuracy | 51% | 49% | 65% | 64% |
+| Topic: core / multilingual / long / tricky | 56% / 62% / 75% / 0% | 53% / 62% / 50% / 14% | 63% / 62% / 100% / 57% | 65% / 75% / 50% / 43% |
+| Complexity exact / within ±1 | 42.5% / 94% | 35% / 89% | 54% / 96% | 56% / 97.5% |
+| Risk exact | 54% | 56% | 64% | **69%** |
+| Answers with confidence ≥ 0.8 | 1% | 7.5% (100% right) | 10% (88% right) | 10% (88% right) |
+| Calibration error (ECE) | 0.162 | 0.149 | 0.186 | 0.163 |
+| Route = gold route | 17.5% | 20% | 39% | 35% |
+| Cheaper / pricier model than gold | 7 / 59 | 11 / 53 | 2 / 47 | 4 / 48 |
+| Decision latency p50 / p90 | 1,344 / 1,703 ms | 692 / 2,470 ms | 862 / 977 ms | 484 / 545 ms |
+
+¹ Held-out, as in the 0.8.0 run: two topic-stratified halves of 40 prompts, heads fitted on one (`--fit`, 40–70 s)
+answer the other, the two halves pooled. The split is a new random one, so the two few-shot columns do not use the
+same halves. `private_data` got no head that beat the engine on either half.
 
 - **Zero-shot it is the same model for this task**: topic, risk and routing are within two or three prompts of
   0.8.0, and complexity is 6 prompts worse. The new engine is about twice as fast at the median.
-- **Not re-run:** the few-shot heads, which were the interesting part of 0.8.0, and the fitted temperature.
-- **The 4B reader still does not fit a 16 GB Mac.** It loaded in 267 s and pushed the machine to 21 GB of swap; the run
-  was stopped before it finished, so there is no result.
+- **Few-shot heads give the same lift as before**: 40 labelled prompts take topic from 49% to 64% and gold-route
+  match from 20% to 35% on prompts the heads never saw, and risk reaches 69% (Jev: 60–64%). The differences from
+  0.8.0 (topic −1, route −4 points, risk +5) are within what a different split gives. The heads vary a lot between
+  the two halves: 55% and 72.5% topic.
+- **Not re-run:** the fitted temperatures.
+- **The 4B reader does not run on a 16 GB Mac.** It loads in 200–270 s, pushes the machine to 21–23 GB of swap, and
+  one decision did not come back within 500 s. Two attempts were stopped; there is no result.
 - **Licence change to know about:** continuous learning (`vegaml-learn`, `laya.Learner`) is free for noncommercial use
   only. `vegaml` and `laya` themselves stay Apache-2.0.
 
@@ -380,7 +482,9 @@ T by minimising log-loss on half of the prompts and measured on the other half (
 
 A temperature fixes calibration for Kev (both sizes), typed-decisions and Clef-flash but not for Von, whose errors are confident
 ones that no monotone rescaling can separate. The d1 models need less of it: fitted T is 0.67 for d1-2B (0.62 for its
-4-bit MLX build), 0.88 for d1-3B and 1.08 for d1-omni-600M (see [LiquidAI d1](#liquidai-d1)). With 80 prompts, treat the fitted values as a starting point, not a tuned
+4-bit MLX build), 0.88 for d1-3B and 1.08 for d1-omni-600M (see [LiquidAI d1](#liquidai-d1)). The two chat models
+read through option logits are the only ones besides Von with a fitted T above 1 (Olala 1.79, Qwen3.5-4B 1.26):
+they are over-confident, where the decision models are cautious. With 80 prompts, treat the fitted values as a starting point, not a tuned
 setting.
 
 ## Reading it
@@ -407,8 +511,13 @@ setting.
   at 0.5 s per decision, in 1.4–3.8 GB. With T = 0.67 its routes match gold 57.5% of the time: behind Kev-4B and
   Clef-flash, which take 3–4 s on this machine. Its licence is not Apache-2.0 (commercial use only under $10M in
   annual revenue).
+- **Kev-4B in 4-bit MLX keeps Kev-4B's accuracy** (90% topic, 59% gold route with T = 0.46) in 3 GB and without
+  swapping, but still takes 2.6 s per decision on this machine.
+- **A chat model can stand in for a decision model, with limits.** Qwen3.5-4B read through its option logits gets 84%
+  topic and 55% gold route with no decision training; OVHcloud's Olala mini gets 71% and 46%, is over-confident, and
+  rates almost every harmless prompt as risky. Both take 1.4–1.7 s per decision.
 - **VegaML 0.8B is weak zero-shot** (51% topic, 17.5% gold route) but the only model here that learns from a handful of labels
-  without a training run: 40 labelled prompts lift held-out gold-route match from 17.5% to 39%.
+  without a training run: 40 labelled prompts lift held-out gold-route match from 17.5% to 39% (0.20.1: 20% to 35%).
 - **Von routes closest to gold out of the box** among the Apache-2.0 models under 1B (48%), but it is over-confident,
   under-provisions 15 prompts, and is now archived.
 - **Bottleneck:** for most open models, complexity and risk are now the weak part, not topic. d1-2B and Clef-flash

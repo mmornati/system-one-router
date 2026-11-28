@@ -12,7 +12,7 @@
 - [ ] ~~Fine-tune Laya on logged Jev decisions~~: blocked, because TypeSafe's terms
       ([MCA §2.3(b)](https://typesafe.ai/legal/mca)) forbid distilling Jev. Alternative: fine-tune on our own labels
       (bench gold labels, check/feedback outcomes).
-- [x] Benchmark other open decision models (Laya typed-decisions, Von 1.3, Kev-0.8B, Kev-4B, Clef-flash, VegaML 0.8B, Jev 1.14, LiquidAI d1) and per-provider confidence
+- [x] Benchmark other open decision models (Laya typed-decisions, Von 1.3, Kev-0.8B, Kev-4B, Clef-flash, VegaML 0.8B and 0.20, Jev 1.14, LiquidAI d1, Kev-4B 4-bit MLX), chat models read as decision models (Olala mini, Qwen3.5-4B) and per-provider confidence
       `temperature`. → [Other decision models](benchmark.md#other-decision-models)
 - [ ] Fine-tune an open model on our own labels. Laya (`laya-train`, 0.3.28+) and Kev (`kev-finetune`) now ship a
       fine-tuning path; VegaML fits per-question heads from ~40 labelled prompts with no training run (held-out
@@ -22,5 +22,3 @@
       → [Anthropic Messages API](anthropic-messages.md)
 - [x] MCP server exposing `route` / `delegate` to agents. → [Claude Code & MCP](claude-code-mcp.md)
 - [x] Dashboard over `decisions.jsonl` (cost per model, agreement, escalations). → [Dashboard](observability.md)
-- [ ] Benchmarks started on 2026-11-28 and not finished: Kev-4B in 4-bit MLX, VegaML 0.20 few-shot heads, and OVHcloud's
-      Olala mini (a chat model, read through option logits) as a separate "generative model" section on the same prompts.
