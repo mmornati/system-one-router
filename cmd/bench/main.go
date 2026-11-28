@@ -79,17 +79,22 @@ func main() {
 	kev4bURL := flag.String("kev4b-url", "http://127.0.0.1:8794/v1/systemone", "Kev-4B server endpoint (python -m kev.serve --run jaredpalmer/kev-4b)")
 	clefURL := flag.String("clef-url", "http://127.0.0.1:8792/v1/systemone", "Clef server endpoint (clef_mlx.py serve)")
 	vegaURL := flag.String("vega-url", "http://127.0.0.1:8793/v1/systemone", "VegaML sidecar endpoint (sidecar/vega_server.py)")
+	d1URL := flag.String("d1-url", "http://127.0.0.1:8795/v1/systemone", "LiquidAI d1 sidecar endpoint (sidecar/d1_server.py)")
+	kev4bitURL := flag.String("kev4bit-url", "http://127.0.0.1:8796/v1/systemone", "Kev-4B 4-bit MLX endpoint (sidecar/kev_mlx_server.py)")
+	genURL := flag.String("gen-url", "http://127.0.0.1:8797/v1/systemone", "generative-model sidecar endpoint (sidecar/gen_server.py)")
 	top := flag.String("top", "anthropic/claude-opus-5.5", "reference 'always use the best model' baseline")
 	outDir := flag.String("out", "bench/results", "output directory")
 	temps := flag.String("temperature", "", "per-provider choice temperature, e.g. kev=0.47,laya-typed-decisions=0.43")
 	flag.Parse()
-	if err := run(*cfgPath, *casesPath, *providers, *layaURL, *vonURL, *kevURL, *kev4bURL, *clefURL, *vegaURL, *temps, *top, *outDir); err != nil {
+	urls := map[string]string{"laya": *layaURL, "von": *vonURL, "kev": *kevURL, "kev-4b": *kev4bURL, "clef": *clefURL,
+		"vega": *vegaURL, "d1": *d1URL, "kev-4b-4bit": *kev4bitURL, "gen": *genURL}
+	if err := run(*cfgPath, *casesPath, *providers, urls, *temps, *top, *outDir); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
 
-func run(cfgPath, casesPath, providerList, layaURL, vonURL, kevURL, kev4bURL, clefURL, vegaURL, temps, top, outDir string) error {
+func run(cfgPath, casesPath, providerList string, urls map[string]string, temps, top, outDir string) error {
 	config.LoadDotEnv(".env")
 	cfg, err := config.Load(cfgPath)
 	if err != nil {
@@ -124,7 +129,7 @@ func run(cfgPath, casesPath, providerList, layaURL, vonURL, kevURL, kev4bURL, cl
 	var runs []*ProviderRun
 	for _, name := range strings.Split(providerList, ",") {
 		name = strings.TrimSpace(name)
-		p, label, conc, err := buildProvider(cfg, name, layaURL, vonURL, kevURL, kev4bURL, clefURL, vegaURL)
+		p, label, conc, err := buildProvider(cfg, name, urls)
 		if err != nil {
 			return err
 		}
@@ -162,7 +167,8 @@ func run(cfgPath, casesPath, providerList, layaURL, vonURL, kevURL, kev4bURL, cl
 	return nil
 }
 
-func buildProvider(cfg *config.Config, name, layaURL, vonURL, kevURL, kev4bURL, clefURL, vegaURL string) (*decision.HTTPProvider, string, int, error) {
+func buildProvider(cfg *config.Config, name string, urls map[string]string) (*decision.HTTPProvider, string, int, error) {
+	layaURL, vonURL, kevURL, kev4bURL, clefURL, vegaURL := urls["laya"], urls["von"], urls["kev"], urls["kev-4b"], urls["clef"], urls["vega"]
 	switch name {
 	case "jev", "jev-1.13", "jev-1.14":
 		pc, ok := cfg.Decision.Providers["jev"]
@@ -195,6 +201,16 @@ func buildProvider(cfg *config.Config, name, layaURL, vonURL, kevURL, kev4bURL, 
 		return decision.NewHTTPProvider(name, clefURL, "clef-flash", "", true, 6000, 30*time.Second), "Clef-flash 9B (local, MLX 4-bit)", 1, nil
 	case "vega":
 		return decision.NewHTTPProvider(name, vegaURL, "vegaml-0.8b", "", true, 6000, 60*time.Second), "VegaML 0.8B (local)", 1, nil
+	case "vega-4b":
+		return decision.NewHTTPProvider(name, vegaURL, "vegaml-4b", "", true, 6000, 180*time.Second), "VegaML 4B (local)", 1, nil
+	case "d1-2b", "d1-3b", "d1-600m", "d1-2b-mlx-4bit":
+		return decision.NewHTTPProvider(name, urls["d1"], name, "", true, 6000, 60*time.Second), "LiquidAI " + name + " (local)", 1, nil
+	case "kev-4b-4bit":
+		return decision.NewHTTPProvider(name, urls["kev-4b-4bit"], "kev-4b-mlx-4bit", "", true, 6000, 60*time.Second), "Kev-4B (local, MLX 4-bit)", 1, nil
+	case "olala", "qwen-4b-gen":
+		// chat models read as decision models: sidecar/gen_server.py reads option-letter logits, no answer text is generated
+		label := map[string]string{"olala": "Olala mini 7A1B (chat model, option logits)", "qwen-4b-gen": "Qwen3.5-4B (chat model, option logits)"}[name]
+		return decision.NewHTTPProvider(name, urls["gen"], name, "", true, 6000, 120*time.Second), label, 1, nil
 	case "laya-auto":
 		return decision.NewHTTPProvider(name, layaURL, "laya-auto", "", true, 1500, 30*time.Second), "Laya auto (language-routed)", 1, nil
 	}
