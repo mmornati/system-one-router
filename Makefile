@@ -1,4 +1,4 @@
-.PHONY: test build gateway laya vega bench refit site
+.PHONY: test build gateway laya vega d1 bench refit site
 
 test:
 	go vet ./... && go test -race ./...
@@ -15,6 +15,9 @@ laya: # local Laya sidecar on :8788 (first run downloads ~5 GB of weights: three
 
 vega: # local VegaML 0.8B sidecar on :8793 (first run downloads the Qwen3.5-0.8B backbone, ~2 GB)
 	sidecar/.venv-vega/bin/python sidecar/vega_server.py
+
+d1: # local LiquidAI d1-2B sidecar on :8795 (first run downloads 3.8 GB; LFM Open License, not Apache-2.0)
+	sidecar/.venv-d1/bin/python sidecar/d1_server.py --model LiquidAI/d1-2B
 
 bench: # decisions only, no chat model is called
 	go run ./cmd/bench

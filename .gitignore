@@ -17,6 +17,7 @@ bench/results/
 # Laya sidecar virtualenv / Python caches / HF cache overrides
 sidecar/.venv/
 sidecar/.venv-vega/
+sidecar/.venv-d1/
 __pycache__/
 *.pyc
 .cache/
