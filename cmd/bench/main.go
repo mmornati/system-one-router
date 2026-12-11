@@ -11,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"math"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -60,6 +61,23 @@ type Row struct {
 	Ms         int64              `json:"ms"`
 	DecCost    float64            `json:"decision_cost_usd"`
 	Err        string             `json:"error,omitempty"`
+	// Adequate: the routed model clears the quality floor the human labels call for.
+	Adequate bool `json:"adequate"`
+	// goldCands: every model's estimated cost and adequacy for this case under the human labels.
+	goldCands map[string]goldCand
+}
+
+type goldCand struct {
+	cost float64
+	ok   bool
+}
+
+// Baseline is a router that ignores the prompt and always sends it to one model.
+type Baseline struct {
+	Model      string  `json:"model"`
+	Adequate   float64 `json:"adequate"`
+	RouteMatch float64 `json:"route_match"`
+	Cost       float64 `json:"cost_usd"`
 }
 
 type ProviderRun struct {
@@ -145,12 +163,17 @@ func run(cfgPath, casesPath, providerList string, urls map[string]string, temps,
 		r.Summary = summarize(cfg, cases, r.Rows)
 	}
 	printSummary(runs)
+	base := baselines(cfg, runs[0].Rows)
+	fmt.Println("controls (no decision model): adequate = clears the floor the human labels call for")
+	for _, b := range base {
+		fmt.Printf("  always %-36s adequate %5.1f%%  route = gold %5.1f%%  cost $%.3f\n", b.Model, 100*b.Adequate, 100*b.RouteMatch, b.Cost)
+	}
 
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return err
 	}
 	stamp := time.Now().Format("20060102-150405")
-	report := Report{Date: time.Now().Format(time.RFC1123), Cases: cases, Runs: runs, Config: cfgSummary(cfg), Top: top}
+	report := Report{Date: time.Now().Format(time.RFC1123), Cases: cases, Runs: runs, Config: cfgSummary(cfg), Top: top, Baselines: base}
 	jb, _ := json.MarshalIndent(report, "", " ")
 	jsonPath := filepath.Join(outDir, "bench-"+stamp+".json")
 	if err := os.WriteFile(jsonPath, jb, 0o644); err != nil {
@@ -214,6 +237,22 @@ func buildProvider(cfg *config.Config, name string, urls map[string]string) (*de
 	case "laya-auto":
 		return decision.NewHTTPProvider(name, layaURL, "laya-auto", "", true, 1500, 30*time.Second), "Laya auto (language-routed)", 1, nil
 	}
+	if strings.Contains(name, "/") {
+		// any other hosted decision model, by its OpenRouter slug (same Decisions API and key as Jev)
+		pc, ok := cfg.Decision.Providers["jev"]
+		if !ok {
+			return nil, "", 0, fmt.Errorf("%s: needs decision.providers.jev (url, api_key_env)", name)
+		}
+		key := os.Getenv(pc.APIKeyEnv)
+		if key == "" {
+			return nil, "", 0, fmt.Errorf("%s is empty", pc.APIKeyEnv)
+		}
+		conc := 4
+		if strings.HasSuffix(name, ":free") {
+			conc = 2 // free routes are rate-limited
+		}
+		return decision.NewHTTPProvider(name, pc.URL, name, key, false, pc.MaxStateChars, 20*time.Second), name + " (OpenRouter)", conc, nil
+	}
 	return nil, "", 0, fmt.Errorf("unknown provider %q", name)
 }
 
@@ -263,8 +302,14 @@ func toRow(cfg *config.Config, c Case, d *router.Decision, top string) Row {
 		}
 	}
 	gold := router.Signals{Topics: map[string]float64{c.Primary: 1}, Primary: c.Primary, Confidence: 1, Complexity: c.Complexity, Risk: c.Risk}
-	if g, _, _ := router.Score(cfg, gold, d.Needs, router.Env{}); g != nil {
+	if g, _, all := router.Score(cfg, gold, d.Needs, router.Env{}); g != nil {
 		r.GoldModel, r.GoldCost = g.ID, g.EstCost
+		r.goldCands = make(map[string]goldCand, len(all))
+		for _, cand := range all {
+			// when no model clears the floor, the gold pick itself is the best available
+			r.goldCands[cand.ID] = goldCand{cost: cand.EstCost, ok: cand.Eligible || cand.ID == g.ID}
+		}
+		r.Adequate = r.goldCands[r.Model].ok
 	}
 	return r
 }
@@ -272,34 +317,39 @@ func toRow(cfg *config.Config, c Case, d *router.Decision, top string) Row {
 // ---------- metrics ----------
 
 type Summary struct {
-	N, Errors           int
-	TopicAcc            float64
-	TopicAccByGroup     map[string]float64
-	TopicAcceptable     float64 // predicted topic is one of the gold topics
-	CxExact, CxNear     float64
-	RiskExact           float64
-	PrivateAcc          float64
-	HighConfShare       float64 // share of answers with topic confidence >= threshold
-	HighConfAcc         float64
-	LowConfAcc          float64
-	ECE                 float64
-	RouteMatch          float64
-	UnderProvisioned    int // routed to a cheaper model than gold (quality risk)
-	OverProvisioned     int // routed to a pricier model than gold (money wasted)
-	RoutedCost          float64
-	GoldCost            float64
-	TopCost             float64
-	P50, P90            int64
-	DecisionCostPer1k   float64
-	ModelUsage          map[string]int
-	AgreeWithFirst      float64 // topic agreement with the first provider
-	ModelAgreeWithFirst float64
+	N, Errors         int
+	TopicAcc          float64
+	TopicAccByGroup   map[string]float64
+	TopicAcceptable   float64 // predicted topic is one of the gold topics
+	CxExact, CxNear   float64
+	RiskExact         float64
+	PrivateAcc        float64
+	HighConfShare     float64 // share of answers with topic confidence >= threshold
+	HighConfAcc       float64
+	LowConfAcc        float64
+	ECE               float64
+	RouteMatch        float64
+	UnderProvisioned  int // routed to a cheaper model than gold (quality risk)
+	OverProvisioned   int // routed to a pricier model than gold (money wasted)
+	RoutedCost        float64
+	GoldCost          float64
+	TopCost           float64
+	P50, P90          int64
+	DecisionCostPer1k float64
+	ModelUsage        map[string]int
+	AgreeWithFirst    float64 // topic agreement with the first provider
+	// Adequate is the share of prompts routed to a model that clears the floor the human labels call for.
+	Adequate float64
+	// Shuffle*: the same routed models dealt to the prompts at random (mean of 2000 shuffles). It keeps the
+	// model mix, so the gap to the real routing is what the decision model adds beyond choosing a mix.
+	ShuffleAdequate, ShuffleRouteMatch, ShuffleCost float64
+	ModelAgreeWithFirst                             float64
 }
 
 func summarize(cfg *config.Config, cases []Case, rows []Row) Summary {
 	s := Summary{N: len(rows), TopicAccByGroup: map[string]float64{}, ModelUsage: map[string]int{}}
 	groupN, groupHit := map[string]int{}, map[string]int{}
-	var hit, acceptable, cxE, cxN, rkE, priv, hi, hiHit, loHit, route int
+	var hit, acceptable, cxE, cxN, rkE, priv, hi, hiHit, loHit, route, adequate int
 	var lat []int64
 	var decCost float64
 	type cb struct {
@@ -329,6 +379,7 @@ func summarize(cfg *config.Config, cases []Case, rows []Row) Summary {
 			loHit += b2i(h)
 		}
 		route += b2i(r.Model == r.GoldModel)
+		adequate += b2i(r.Adequate)
 		switch {
 		case r.Model != r.GoldModel && r.EstCost < r.GoldCost:
 			s.UnderProvisioned++
@@ -346,6 +397,8 @@ func summarize(cfg *config.Config, cases []Case, rows []Row) Summary {
 	s.TopicAcc, s.TopicAcceptable = float64(hit)/n, float64(acceptable)/n
 	s.CxExact, s.CxNear, s.RiskExact, s.PrivateAcc = float64(cxE)/n, float64(cxN)/n, float64(rkE)/n, float64(priv)/n
 	s.RouteMatch = float64(route) / n
+	s.Adequate = float64(adequate) / n
+	s.ShuffleAdequate, s.ShuffleRouteMatch, s.ShuffleCost = shuffled(rows, 2000)
 	s.HighConfShare = float64(hi) / n
 	s.HighConfAcc = ratio(hiHit, hi)
 	s.LowConfAcc = ratio(loHit, s.N-hi)
@@ -372,6 +425,46 @@ func summarize(cfg *config.Config, cases []Case, rows []Row) Summary {
 	s.P50, s.P90 = lat[len(lat)/2], lat[len(lat)*9/10]
 	s.DecisionCostPer1k = 1000 * decCost / n
 	return s
+}
+
+// shuffled deals the routed models to the prompts at random, n times, and returns the mean adequate
+// share, gold-route match and estimated cost. Seeded, so reports are reproducible.
+func shuffled(rows []Row, n int) (adequate, match, cost float64) {
+	models := make([]string, len(rows))
+	for i, r := range rows {
+		models[i] = r.Model
+	}
+	rng := rand.New(rand.NewPCG(1, 2))
+	for range n {
+		rng.Shuffle(len(models), func(i, j int) { models[i], models[j] = models[j], models[i] })
+		for i, r := range rows {
+			c := r.goldCands[models[i]]
+			adequate += float64(b2i(c.ok))
+			match += float64(b2i(models[i] == r.GoldModel))
+			cost += c.cost
+		}
+	}
+	total := float64(n * len(rows))
+	return adequate / total, match / total, cost / float64(n)
+}
+
+// baselines scores "always model X" for every configured model, on the same cases.
+func baselines(cfg *config.Config, rows []Row) []Baseline {
+	var out []Baseline
+	for _, m := range cfg.Models {
+		b := Baseline{Model: m.ID}
+		for _, r := range rows {
+			c := r.goldCands[m.ID]
+			b.Adequate += float64(b2i(c.ok))
+			b.RouteMatch += float64(b2i(m.ID == r.GoldModel))
+			b.Cost += c.cost
+		}
+		b.Adequate /= float64(len(rows))
+		b.RouteMatch /= float64(len(rows))
+		out = append(out, b)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Cost < out[j].Cost })
+	return out
 }
 
 func agreement(a, b []Row) (topic, model float64) {
@@ -416,6 +509,10 @@ func printSummary(runs []*ProviderRun) {
 	line("accuracy when confident / not", func(s Summary) string { return pct(s.HighConfAcc) + " / " + pct(s.LowConfAcc) })
 	line("ECE (lower = better calibrated)", func(s Summary) string { return fmt.Sprintf("%.3f", s.ECE) })
 	line("route = gold-label route", func(s Summary) string { return pct(s.RouteMatch) })
+	line("adequate model (clears gold floor)", func(s Summary) string { return pct(s.Adequate) })
+	line("  same models, shuffled", func(s Summary) string {
+		return fmt.Sprintf("%s, $%.3f", pct(s.ShuffleAdequate), s.ShuffleCost)
+	})
 	line("under / over-provisioned", func(s Summary) string { return fmt.Sprintf("%d / %d", s.UnderProvisioned, s.OverProvisioned) })
 	line("est. model cost routed / gold", func(s Summary) string { return fmt.Sprintf("$%.3f / $%.3f", s.RoutedCost, s.GoldCost) })
 	line("decision latency p50 / p90", func(s Summary) string { return fmt.Sprintf("%dms / %dms", s.P50, s.P90) })

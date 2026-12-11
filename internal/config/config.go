@@ -101,11 +101,36 @@ type Model struct {
 	Anthropic bool `yaml:"anthropic"`
 	// OutputMultiplier scales expected output tokens for cost estimates (reasoning models think out loud).
 	OutputMultiplier float64 `yaml:"output_multiplier"`
+	// MinReasoningEffort is the lowest effort the model accepts when reasoning cannot be turned off
+	// (e.g. "low"): a routed effort of "none" is raised to it instead of failing with HTTP 400.
+	MinReasoningEffort string `yaml:"min_reasoning_effort"`
 }
 
 type Price struct {
 	In  float64 `yaml:"in"`
 	Out float64 `yaml:"out"`
+	// Tiers are higher prices for long prompts (e.g. qwen3.7-flash from 32k prompt tokens).
+	// Filled from OpenRouter when upstream.refresh_prices is on.
+	Tiers []PriceTier `yaml:"tiers"`
+}
+
+type PriceTier struct {
+	MinPromptTokens int     `yaml:"min_prompt_tokens"`
+	In              float64 `yaml:"in"`
+	Out             float64 `yaml:"out"`
+}
+
+// At returns the input and output price for a request with this many prompt tokens:
+// the tier with the highest threshold the prompt reaches, else the base price.
+func (p Price) At(promptTokens int) (in, out float64) {
+	in, out = p.In, p.Out
+	best := -1
+	for _, t := range p.Tiers {
+		if promptTokens >= t.MinPromptTokens && t.MinPromptTokens > best {
+			best, in, out = t.MinPromptTokens, t.In, t.Out
+		}
+	}
+	return in, out
 }
 
 func (m Model) Skill(topic string) float64 {

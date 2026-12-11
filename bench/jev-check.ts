@@ -8,7 +8,7 @@ if (!KEY) throw new Error("OPENROUTER_KEY missing (run with --env-file=.env)");
 
 const args = process.argv.slice(2);
 const JEV_MODEL = args.includes("--model") ? args[args.indexOf("--model") + 1] : "typesafe/jev-1.13";
-const BASELINE_MODEL = "deepseek/deepseek-v4.1-flash";
+const BASELINE_MODEL = "deepseek/deepseek-v4.1-flash-1017";
 const DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions";
 const CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const topicKeys = Object.keys(TOPICS) as Topic[];

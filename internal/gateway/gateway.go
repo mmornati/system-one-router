@@ -200,6 +200,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, dl *dialect, body
 	var failed []string
 	for i, m := range attempts {
 		body["model"] = m
+		s.fitEffort(body, m)
 		payload, _ := json.Marshal(body)
 		release := s.Router.Tracker.Acquire(m)
 		start := time.Now()
@@ -371,9 +372,21 @@ func (s *Server) checkAndEscalate(r *http.Request, dl *dialect, body map[string]
 	return final
 }
 
+// fitEffort raises a reasoning effort of "none" to the model's minimum, for models whose reasoning
+// cannot be turned off.
+func (s *Server) fitEffort(body map[string]any, model string) {
+	m := s.Cfg.Model(model)
+	r, ok := body["reasoning"].(map[string]any)
+	if m == nil || m.MinReasoningEffort == "" || !ok || r["effort"] != "none" {
+		return
+	}
+	body["reasoning"] = map[string]any{"effort": m.MinReasoningEffort}
+}
+
 // escalate re-sends the request to model, once. It returns nil unless the call succeeded.
 func (s *Server) escalate(r *http.Request, dl *dialect, body map[string]any, model, id string, d *router.Decision, from string) *answer {
 	body["model"] = model
+	s.fitEffort(body, model)
 	payload, _ := json.Marshal(body)
 	release := s.Router.Tracker.Acquire(model)
 	defer release()

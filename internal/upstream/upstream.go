@@ -45,7 +45,11 @@ func (c *Client) Post(ctx context.Context, path string, body []byte, hdr http.He
 	return c.HTTP.Do(req)
 }
 
-type Price struct{ In, Out float64 } // USD per million tokens
+// Price is USD per million tokens; Tiers are the long-prompt overrides.
+type Price struct {
+	In, Out float64
+	Tiers   []config.PriceTier
+}
 
 // FetchPrices reads the public /models listing (OpenRouter format) and returns prices per model id.
 func (c *Client) FetchPrices(ctx context.Context) (map[string]Price, error) {
@@ -67,6 +71,11 @@ func (c *Client) FetchPrices(ctx context.Context) (map[string]Price, error) {
 			Pricing struct {
 				Prompt     string `json:"prompt"`
 				Completion string `json:"completion"`
+				Overrides  []struct {
+					MinPromptTokens int    `json:"min_prompt_tokens"`
+					Prompt          string `json:"prompt"`
+					Completion      string `json:"completion"`
+				} `json:"overrides"`
 			} `json:"pricing"`
 		} `json:"data"`
 	}
@@ -78,7 +87,15 @@ func (c *Client) FetchPrices(ctx context.Context) (map[string]Price, error) {
 		in, err1 := strconv.ParseFloat(m.Pricing.Prompt, 64)
 		o, err2 := strconv.ParseFloat(m.Pricing.Completion, 64)
 		if err1 == nil && err2 == nil && in >= 0 && o >= 0 {
-			prices[m.ID] = Price{In: in * 1e6, Out: o * 1e6}
+			p := Price{In: in * 1e6, Out: o * 1e6}
+			for _, ov := range m.Pricing.Overrides {
+				tin, e1 := strconv.ParseFloat(ov.Prompt, 64)
+				tout, e2 := strconv.ParseFloat(ov.Completion, 64)
+				if e1 == nil && e2 == nil && ov.MinPromptTokens > 0 {
+					p.Tiers = append(p.Tiers, config.PriceTier{MinPromptTokens: ov.MinPromptTokens, In: tin * 1e6, Out: tout * 1e6})
+				}
+			}
+			prices[m.ID] = p
 		}
 	}
 	return prices, nil
@@ -95,7 +112,7 @@ func (c *Client) RefreshPrices(ctx context.Context, cfg *config.Config) (missing
 			continue
 		}
 		if p, ok := prices[m.ID]; ok {
-			cfg.Models[i].Price = config.Price{In: p.In, Out: p.Out}
+			cfg.Models[i].Price = config.Price{In: p.In, Out: p.Out, Tiers: p.Tiers}
 		} else {
 			missing = append(missing, m.ID)
 		}

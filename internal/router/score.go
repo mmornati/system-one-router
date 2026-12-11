@@ -54,6 +54,10 @@ func Score(cfg *config.Config, sig Signals, needs Needs, env Env) (best *Candida
 	required = r.MinSkill[cx] + r.RiskBonus[clamp(sig.Risk, 0, len(r.RiskBonus)-1)]
 	estOut := r.EstOutputTokens[clamp(sig.Complexity, 0, len(r.EstOutputTokens)-1)]
 
+	// OpenAI-style requests get routing.reasoning_effort by complexity; Anthropic-style ones keep the client's.
+	effortIdx := clamp(sig.Complexity, 0, len(r.ReasoningEffort)-1)
+	noReasoning := !needs.AnthropicAPI && len(r.ReasoningEffort) > 0 && r.ReasoningEffort[effortIdx] == "none"
+
 	var capable []Candidate
 	for _, m := range cfg.Models {
 		c := Candidate{ID: m.ID}
@@ -63,7 +67,12 @@ func Score(cfg *config.Config, sig Signals, needs Needs, env Env) (best *Candida
 		if len(sig.Topics) == 0 {
 			c.Skill = m.DefaultSkill
 		}
-		c.EstCost = (float64(needs.InputTokens)*m.Price.In + float64(estOut)*m.OutputMultiplier*m.Price.Out) / 1e6
+		pin, pout := m.Price.At(needs.InputTokens)
+		mult := m.OutputMultiplier
+		if noReasoning && m.MinReasoningEffort == "" {
+			mult = 1 // the gateway turns reasoning off for this request, so no hidden thinking tokens
+		}
+		c.EstCost = (float64(needs.InputTokens)*pin + float64(estOut)*mult*pout) / 1e6
 		load := 0
 		if env.InFlight != nil {
 			load = env.InFlight(m.ID)

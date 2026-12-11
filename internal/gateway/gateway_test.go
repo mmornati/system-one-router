@@ -172,8 +172,8 @@ func TestAutoRoutesByComplexity(t *testing.T) {
 
 func TestPassThroughExplicitModel(t *testing.T) {
 	gw, seen, _ := newServer(t)
-	res := post(t, gw.URL+"/v1/chat/completions", `{"model":"openai/gpt-5.6-luna","messages":[{"role":"user","content":"x"}]}`)
-	if res.StatusCode != 200 || res.Header.Get("X-Router-Model") != "" || (*seen)[0] != "openai/gpt-5.6-luna" {
+	res := post(t, gw.URL+"/v1/chat/completions", `{"model":"openai/gpt-6-luna","messages":[{"role":"user","content":"x"}]}`)
+	if res.StatusCode != 200 || res.Header.Get("X-Router-Model") != "" || (*seen)[0] != "openai/gpt-6-luna" {
 		t.Fatalf("pass-through broken: %v %v", res.Header, *seen)
 	}
 }
@@ -471,7 +471,7 @@ func TestCheckFailedEscalates(t *testing.T) {
 	e := newCheckServer(t, checkOpts{pOK: 0.2})
 	res := post(t, e.gw.URL+"/v1/chat/completions", hello)
 	b, _ := io.ReadAll(res.Body)
-	const from, to = "qwen/qwen3.7-flash", "anthropic/claude-sonnet-5"
+	const from, to = "qwen/qwen3.7-flash", "anthropic/claude-sonnet-5.5"
 	if res.StatusCode != 200 || res.Header.Get("X-Router-Model") != to || res.Header.Get("X-Router-Checked") != "0.20" ||
 		res.Header.Get("X-Router-Escalated") != from+"->"+to || !strings.Contains(string(b), "answer from "+to) {
 		t.Fatalf("status %d headers %v body %s", res.StatusCode, res.Header, b)
@@ -507,7 +507,7 @@ func TestCheckFailedEscalates(t *testing.T) {
 }
 
 func TestCheckEscalationFailureKeepsOriginal(t *testing.T) {
-	e := newCheckServer(t, checkOpts{pOK: 0.2, failModel: "anthropic/claude-sonnet-5"})
+	e := newCheckServer(t, checkOpts{pOK: 0.2, failModel: "anthropic/claude-sonnet-5.5"})
 	res := post(t, e.gw.URL+"/v1/chat/completions", hello)
 	b, _ := io.ReadAll(res.Body)
 	if res.StatusCode != 200 || res.Header.Get("X-Router-Model") != "qwen/qwen3.7-flash" || res.Header.Get("X-Router-Escalated") != "" ||
