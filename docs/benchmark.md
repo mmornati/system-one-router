@@ -247,10 +247,12 @@ Controls there: gold $2.00, always Sonnet 5.5 88% adequate at $2.01, always Opus
 - **Not measured:** `google/gemini-decision-1` (HTTP 404: no endpoint allowed by this account's data policy),
   `morph/reflex` (HTTP 424, provider down), `togethercomputer/tev1-4b-experimental` (not served).
   `scaledown/classify-1` takes the state as text only, which the bench now sends for it.
-- **Prices moved the day after.** The last four rows of the main table (`span-02`, `clef`, `kev-4b`,
-  `scaledown/classify-1`) were re-run on 2026-12-12, after the account ran out of credits. By then
-  `deepseek/deepseek-v4.1-flash-1017` listed $0.15 / $0.60 instead of $0.045 / $0.25, and twice that on weekdays at
-  01:00–04:00 and 06:00–10:00 UTC. They were run with `-config-prices`, which keeps the prices in `config.yaml`
+- **The listed price moved the day after.** The last four rows of the main table (`span-02`, `clef`, `kev-4b`,
+  `scaledown/classify-1`) were re-run on 2026-12-12, after the account ran out of credits. By then OpenRouter
+  listed `deepseek/deepseek-v4.1-flash-1017` at $0.15 / $0.60 instead of $0.045 / $0.25, and twice that on weekdays
+  at 01:00–04:00 and 06:00–10:00 UTC. This is not a DeepSeek price rise: $0.15 / $0.60 with peak hours is
+  [DeepSeek's own list price](https://api-docs.deepseek.com/quick_start/pricing) (its peak-hour pricing dates from
+  August), and the lower figure was apparently a third-party host's price. They were run with `-config-prices`, which keeps the prices in `config.yaml`
   (the ones of the first run), so the table is on one price list. On the new prices the same decisions give
   different route matches (for example `kev-4b` 62% instead of 45%), because Qwen and GPT-6 Luna become cheaper
   than DeepSeek for most prompts. The gateway reads the new base price at startup; it does not yet apply
