@@ -18,6 +18,8 @@ bench/results/
 sidecar/.venv/
 sidecar/.venv-vega/
 sidecar/.venv-d1/
+sidecar/.venv-gliner/
+sidecar/.venv-strands/
 __pycache__/
 *.pyc
 .cache/

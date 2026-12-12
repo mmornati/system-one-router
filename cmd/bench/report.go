@@ -179,6 +179,8 @@ th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 <tr><td>Confident answers (≥ 0.8)</td>{{range .Runs}}<td>{{pct .Summary.HighConfShare}}</td>{{end}}</tr>
 <tr><td>Accuracy when confident / unsure</td>{{range .Runs}}<td>{{pct .Summary.HighConfAcc}} / {{pct .Summary.LowConfAcc}}</td>{{end}}</tr>
 <tr><td>Calibration error (ECE, lower is better)</td>{{range .Runs}}<td>{{f3 .Summary.ECE}}</td>{{end}}</tr>
+<tr><td>Same topic with options in reverse order</td>{{range .Runs}}<td>{{pct .Summary.OrderStable}}</td>{{end}}</tr>
+<tr><td>Fitted temperature (1 = leave as is)</td>{{range .Runs}}<td>{{f2 .Summary.FittedT}}</td>{{end}}</tr>
 <tr><td>Route matches gold route</td>{{range .Runs}}<td>{{pct .Summary.RouteMatch}}</td>{{end}}</tr>
 <tr><td>Adequate model (clears the gold floor)</td>{{range .Runs}}<td>{{pct .Summary.Adequate}} <span class="chip">same models shuffled: {{pct .Summary.ShuffleAdequate}}, {{usd .Summary.ShuffleCost}}</span></td>{{end}}</tr>
 <tr><td>Under- / over-provisioned routes</td>{{range .Runs}}<td>{{.Summary.UnderProvisioned}} / {{.Summary.OverProvisioned}}</td>{{end}}</tr>

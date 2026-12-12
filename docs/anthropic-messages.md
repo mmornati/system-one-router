@@ -5,7 +5,7 @@
 `POST /v1/messages` takes the Anthropic Messages format (system as a string or blocks; text, image, tool_use,
 tool_result and thinking blocks; tools; streaming) and forwards it unchanged, apart from `model`, to the upstream's
 `/messages` endpoint. OpenRouter serves that endpoint for every model, not only Anthropic ones (checked live with
-`qwen/qwen3.7-flash`, `deepseek/deepseek-v4.1-flash` and `openai/gpt-5.6-luna`), and reports `cost` in its usage.
+`qwen/qwen3.7-flash`, `deepseek/deepseek-v4.1-flash` and `openai/gpt-5.6-luna` in October 2026), and reports `cost` in its usage.
 
 Routing, retries, sticky conversations, budgets, response headers and metering are the same as for chat
 completions; logged `chat` events carry `data.api: "anthropic"`.
@@ -15,8 +15,8 @@ To use it from Claude Code, see [Claude Code & MCP](claude-code-mcp.md).
 ## Routed models
 
 `auto`, `router/auto`, an empty model, or a name matching one of `anthropic.auto_models` (globs). Any other model
-name is passed through unchanged, so it must be a valid upstream id (e.g. `anthropic/claude-sonnet-5`, not
-`claude-sonnet-5`).
+name is passed through unchanged, so it must be a valid upstream id (e.g. `anthropic/claude-sonnet-5.5`, not
+`claude-sonnet-5.5`).
 
 ```yaml
 anthropic:
