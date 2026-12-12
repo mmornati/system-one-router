@@ -117,6 +117,8 @@ if __name__ == "__main__":
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8793)
     ap.add_argument("--size", default="0.8b", help="0.8b | 4b | a Hub repo id or local path")
+    ap.add_argument("--backbone", default=None,
+                    help="another reader for the universal checkpoint, e.g. google/gemma-4-E2B-it (vegaml >= 0.20.6)")
     ap.add_argument("--device", default="mps", help="cpu | mps | cuda (vegaml itself defaults to cuda > cpu)")
     ap.add_argument("--mode", default="engine", choices=["engine", "auto"],
                     help="engine = zero-shot, what VegaML's published figures measure; auto = fitted heads where they beat chance")
@@ -124,7 +126,11 @@ if __name__ == "__main__":
     ap.add_argument("--fit", default=None, help="JSON-lines labelled examples to fit TTT heads on before serving")
     ARGS = ap.parse_args()
     t0 = time.time()
-    V = vegaml.load(ARGS.size, device=ARGS.device, mode=ARGS.mode)
+    if ARGS.backbone:
+        V = vegaml.load("nandakishorm/vega-U", backbone=ARGS.backbone, device=ARGS.device, mode=ARGS.mode)
+        ARGS.size = ARGS.backbone.split("/")[-1].lower()
+    else:
+        V = vegaml.load(ARGS.size, device=ARGS.device, mode=ARGS.mode)
     print(f"[vega] loaded {ARGS.size} on {ARGS.device} in {time.time() - t0:.1f}s (mode={ARGS.mode})", flush=True)
     if ARGS.fit:
         fit(ARGS.fit)

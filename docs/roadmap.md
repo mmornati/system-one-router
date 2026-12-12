@@ -14,6 +14,20 @@
       (bench gold labels, check/feedback outcomes).
 - [x] Benchmark other open decision models (Laya typed-decisions, Von 1.3, Kev-0.8B, Kev-4B, Clef-flash, VegaML 0.8B and 0.20, Jev 1.14, LiquidAI d1, Kev-4B 4-bit MLX), chat models read as decision models (Olala mini, Qwen3.5-4B) and per-provider confidence
       `temperature`. → [Other decision models](benchmark.md#other-decision-models)
+- [x] Benchmark the hosted decision models on OpenRouter (25 of them, any slug works in `cmd/bench`), with controls
+      ("always X", same models shuffled), a fitted temperature per provider, an option-order check and a second
+      prompt set of 138 prompts. Also Laya 0.6.0, VegaML 0.20.8, GLiNER2.5-Decide, Strands Decider 2B and d1-Omni-2B.
+      → [December 2026](benchmark.md#december-2026-hosted-decision-models-controls-a-second-prompt-set)
+- [x] Price tiers for long prompts, `reasoning_effort: none` on trivial prompts and `min_reasoning_effort`, after
+      measuring what cheap models spend on thinking (`bench/reasoning-check.ts`).
+- [ ] Decide whether `liquid/d1.3-ultra` (T=0.33) replaces Jev as the default decision model. It leads on both
+      prompt sets at half the price per decision, but it under-provisions more often; run it as `decision.shadow`
+      first and compare on real traffic.
+- [ ] Time-of-day prices. `deepseek/deepseek-v4.1-flash-1017` costs twice its base price on weekdays at 01:00–04:00
+      and 06:00–10:00 UTC (`pricing.overrides` with `utc_days` / `utc_start` / `utc_end`). The gateway reads the base
+      price only, so it under-estimates that model during those hours.
+- [ ] Have a second person review the labels of `bench/heldout.json` (a first draft), then use it as the held-out
+      set for the fine-tuning item below.
 - [ ] Fine-tune an open model on our own labels. Laya (`laya-train`, 0.3.28+) and Kev (`kev-finetune`) now ship a
       fine-tuning path; VegaML fits per-question heads from ~40 labelled prompts with no training run (held-out
       gold-route match 17.5% → 39%, see [VegaML](benchmark.md#vegaml)). The bench shows complexity and risk, not topic, are what the open models get wrong, so

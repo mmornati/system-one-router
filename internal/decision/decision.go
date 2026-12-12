@@ -10,6 +10,8 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"sort"
+	"strings"
 	"time"
 )
 
@@ -29,6 +31,50 @@ func Noul(instr, yes, no string) Question {
 
 func Score(instr string, levels []string) Question {
 	return Question{Type: "score", Instructions: instr, Criteria: levels}
+}
+
+// Ordered is a choice question's options in a fixed order. A plain map is sent in key order; this is
+// for checking that a model's answer does not depend on where an option sits in the list.
+type Ordered []Option
+
+type Option struct{ Key, Text string }
+
+func (o Ordered) MarshalJSON() ([]byte, error) {
+	var b bytes.Buffer
+	b.WriteByte('{')
+	for i, opt := range o {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		k, _ := json.Marshal(opt.Key)
+		v, _ := json.Marshal(opt.Text)
+		b.Write(k)
+		b.WriteByte(':')
+		b.Write(v)
+	}
+	b.WriteByte('}')
+	return b.Bytes(), nil
+}
+
+// Reversed returns qs with the options of every choice question in reverse key order.
+func Reversed(qs map[string]Question) map[string]Question {
+	out := make(map[string]Question, len(qs))
+	for id, q := range qs {
+		if m, ok := q.Criteria.(map[string]string); ok && q.Type == "choice" {
+			keys := make([]string, 0, len(m))
+			for k := range m {
+				keys = append(keys, k)
+			}
+			sort.Sort(sort.Reverse(sort.StringSlice(keys)))
+			ord := make(Ordered, len(keys))
+			for i, k := range keys {
+				ord[i] = Option{k, m[k]}
+			}
+			q.Criteria = ord
+		}
+		out[id] = q
+	}
+	return out
 }
 
 type Answer struct {
@@ -65,6 +111,10 @@ type HTTPProvider struct {
 	client                   *http.Client
 	// Temperature recalibrates choice answers (see config.DecisionProvider.Temperature).
 	Temperature float64
+	// TextState sends the state as one string ("key: value" lines) for models that take text only.
+	TextState bool
+	// ReverseOptions asks every choice question with its options in reverse order (bench only).
+	ReverseOptions bool
 }
 
 func NewHTTPProvider(name, url, model, apiKey string, local bool, maxState int, timeout time.Duration) *HTTPProvider {
@@ -78,7 +128,23 @@ func (p *HTTPProvider) MaxStateChars() int { return p.maxState }
 func (p *HTTPProvider) Decide(ctx context.Context, state map[string]string, qs map[string]Question) (*Result, error) {
 	ctx, cancel := context.WithTimeout(ctx, p.timeout)
 	defer cancel()
-	body, _ := json.Marshal(map[string]any{"model": p.model, "state": state, "questions": qs})
+	if p.ReverseOptions {
+		qs = Reversed(qs)
+	}
+	var st any = state
+	if p.TextState {
+		keys := make([]string, 0, len(state))
+		for k := range state {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		var sb strings.Builder
+		for _, k := range keys {
+			fmt.Fprintf(&sb, "%s: %s\n", k, state[k])
+		}
+		st = strings.TrimSpace(sb.String())
+	}
+	body, _ := json.Marshal(map[string]any{"model": p.model, "state": st, "questions": qs})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.url, bytes.NewReader(body))
 	if err != nil {
 		return nil, err

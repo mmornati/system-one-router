@@ -2,6 +2,7 @@ package decision
 
 import (
 	"context"
+	"encoding/json"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -38,5 +39,19 @@ func TestTemperatureRescalesChoice(t *testing.T) {
 	res, _ = p.Decide(context.Background(), map[string]string{"s": "hi"}, qs)
 	if res.Answers["topic"].Confidence != 0.6 {
 		t.Fatalf("temperature 0 must be a no-op: %+v", res.Answers["topic"])
+	}
+}
+
+func TestReversedKeepsOptionsAndReversesOrder(t *testing.T) {
+	qs := map[string]Question{
+		"topic": Choice("which?", map[string]string{"a": "first", "b": "second", "c": "third"}),
+		"cx":    Score("how hard?", []string{"easy", "hard"}),
+	}
+	got, err := json.Marshal(Reversed(qs)["topic"].Criteria)
+	if err != nil || string(got) != `{"c":"third","b":"second","a":"first"}` {
+		t.Fatalf("reversed criteria = %s, %v", got, err)
+	}
+	if _, ok := Reversed(qs)["cx"].Criteria.([]string); !ok {
+		t.Fatal("score criteria must be left alone")
 	}
 }

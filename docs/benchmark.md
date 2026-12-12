@@ -2,7 +2,8 @@
 
 [← Docs index](README.md) · [Live report](https://mmornati.github.io/system-one-router/)
 
-`cmd/bench` runs the 80 labelled prompts in `bench/cases.json` through each decision provider. Groups: core dev
+`cmd/bench` runs the 80 labelled prompts in `bench/cases.json` through each decision provider. Newest results:
+[December 2026](#december-2026-hosted-decision-models-controls-a-second-prompt-set). Groups: core dev
 work, multilingual, inputs longer than 512 tokens, tricky/ambiguous, private data. It records:
 
 - the decision: topic + confidence, complexity, risk, private-data probability;
@@ -25,6 +26,8 @@ go run ./cmd/bench -providers jev,vega                         # VegaML (sidecar
 go run ./cmd/bench -providers jev,d1-2b -temperature d1-2b=0.67 # LiquidAI d1 (sidecar below)
 go run ./cmd/bench -providers jev,kev-4b-4bit                  # Kev-4B, 4-bit MLX (wrapper below)
 go run ./cmd/bench -providers jev,olala                        # a chat model read through option logits (below)
+go run ./cmd/bench -providers jev,liquid/d1.3-ultra            # any hosted decision model, by OpenRouter slug
+go run ./cmd/bench -providers jev,gliner-en,strands-2b,d1-omni-2b,laya-vega,laya-routing   # December 2026 (below)
 go test -race ./...
 node --env-file=.env bench/jev-check.ts --baseline             # raw Jev vs an LLM router (same cases)
 ```
@@ -98,6 +101,221 @@ PYTHONPATH=. .venv/bin/python ../sidecar/gen_server.py --model ./olala-mlx/q5e6 
 PYTHONPATH=. .venv/bin/python ../sidecar/gen_server.py --model mlx-community/Qwen3.5-4B-6bit --name qwen-4b-gen \
   --template-kwargs '{"enable_thinking": false}'       # bench provider: qwen-4b-gen
 ```
+
+## December 2026: hosted decision models, controls, a second prompt set
+
+2026-12-11. OpenRouter's Decisions API now lists 45 decision model slugs from 18 vendors. `cmd/bench` takes any of them by
+slug, so this run puts 25 of them next to Jev on the same 80 prompts.
+The bench also gained controls, a per-provider temperature fit, an option-order check and a second prompt set, and
+the model pool in `config.yaml` changed. **Numbers in this section are not comparable with the older sections
+below**: same prompts, different pool and prices.
+
+```bash
+go run ./cmd/bench -providers jev-1.14,liquid/d1.3-ultra,baseten/joey-1     # any OpenRouter decision model, by slug
+go run ./cmd/bench -providers jev-1.14,liquid/d1.3-ultra -reorder           # + ask again with the options reversed
+go run ./cmd/bench -cases bench/heldout.json -providers jev-1.14            # the second prompt set (138 prompts)
+go run ./cmd/bench -render bench/results/bench-X.json -drop some/provider   # re-render a report without failed runs
+go run ./cmd/bench -config-prices -providers jev-1.14                       # prices from config.yaml, not live ones
+node --env-file=.env bench/reasoning-check.ts                               # reasoning tokens on trivial prompts
+```
+
+### What changed in the bench
+
+- **Adequate model.** The share of prompts routed to a model that clears the quality floor the human labels call
+  for. "Route = gold" only counts the exact model; a pricier model than gold is wasteful but adequate.
+- **Controls.** "Always X" sends every prompt to one model. "Shuffled" keeps a provider's mix of models but deals
+  it to the prompts at random (mean of 2,000 shuffles). Independent audits of routers found that many do not beat
+  controls like these ([arXiv 2608.14641](https://arxiv.org/abs/2608.14641), [arXiv 2610.02762](https://arxiv.org/abs/2610.02762)).
+- **Fitted temperature.** The report prints, per provider, the temperature that minimises topic log-loss (median
+  of fits on 20 random halves). Pass it back with `-temperature name=T`.
+- **Option order.** `-reorder` asks every prompt a second time with the topic options in reverse order and reports
+  how often the topic stays the same.
+- **Second prompt set.** `bench/heldout.json`: 138 new prompts in the same format and groups. Its labels are a
+  first draft that no second person has reviewed, so read it as a check on the ranking, not as gold.
+
+### The model pool changed
+
+| Was | Now | Why |
+|---|---|---|
+| `deepseek/deepseek-v4.1-flash` ($0.05 / $0.48) | `deepseek/deepseek-v4.1-flash-1017` ($0.045 / $0.25) | Newer snapshot, half the output price |
+| `openai/gpt-5.6-luna` ($0.20 / $1.20) | `openai/gpt-6-luna` ($0.10 / $0.50) | Successor at half the price |
+| `anthropic/claude-sonnet-5` | `anthropic/claude-sonnet-5.5` (same $2 / $10) | Successor. Its reasoning cannot be turned off |
+| `reasoning_effort: [low, low, medium, high]` | `[none, low, medium, high]` | See the measurement below |
+
+Two things in the cost model were wrong and are fixed. `qwen/qwen3.7-flash` costs $0.10 / $0.40 from 32k prompt
+tokens and $0.20 / $0.80 from 256k, not $0.03 / $0.13: prices now have tiers, read from OpenRouter with the base
+price. And the list price says little about a cheap model's real cost on a trivial prompt. Eight trivial prompts,
+`bench/reasoning-check.ts`:
+
+| Model | Effort | Output tokens | of which reasoning | Cost / 1k prompts | Latency p50 |
+|---|---|---|---|---|---|
+| `qwen/qwen3.7-flash` | low | 685 | 562 | $0.090 | 3.3 s |
+| `qwen/qwen3.7-flash` | none | 80 | 0 | **$0.011** | 1.6 s |
+| `qwen/qwen4-35b-a3b` | low / none | 200 / 146 | 36 / 0 | $0.051 / $0.055 | 2.6 / 3.0 s |
+| `deepseek/deepseek-v4.1-flash-1017` | low | 152 | 88 | $0.068 | 1.7 s |
+| `deepseek/deepseek-v4.1-flash-1017` | none | 92 | 0 | $0.044 | 0.9 s |
+| `openai/gpt-6-luna` | low / none | 39 / 39 | 0 / 0 | $0.022 / $0.022 | 0.9 / 0.8 s |
+| `anthropic/claude-haiku-5.5` | low / none | 123 / 113 | 0 / 0 | $0.065 / $0.060 | 1.1 / 1.0 s |
+
+At the `low` effort the gateway used to send, Qwen 3.7 Flash was the most expensive of the five, not the cheapest.
+The gateway now sends `none` at complexity 0, and the cost estimate drops `output_multiplier` for those requests.
+Sonnet 5.5 and Opus 5.5 answer HTTP 400 to `none`, so they carry `min_reasoning_effort: low`. `qwen4-35b-a3b` and
+`claude-haiku-5.5` are not in the pool: neither beats GPT-6 Luna on cost or latency here.
+
+### Hosted decision models
+
+80 prompts, the new pool, each model with its fitted temperature. Sorted by route match. Full report with every
+decision: [live report](https://mmornati.github.io/system-one-router/).
+
+| Model | Topic | Complexity exact | Risk exact | ECE | Route = gold | Adequate (shuffled) | Cheaper / pricier | Est. model cost | Latency p50 | Same topic, options reversed | $ / 1k decisions |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `liquid/d1.3-ultra`, T=0.33 | **95%** | **76%** | **82%** | 0.054 | **65%** | 86% (65%) | 11 / 17 | $1.10 | 317 ms | 98% | $0.022 |
+| `upstage/solar-decide-flash`, T=1.25 | 82% | 66% | 60% | 0.066 | 64% | 81% (62%) | 16 / 13 | $1.13 | 721 ms | 86% | $0.112 |
+| Jev 1.14 | 88% | 69% | 65% | 0.062 | 62% | 96% (69%) | 4 / 26 | $1.46 | **261 ms** | 96% | $0.038 |
+| `~perplexity/pplx-decider-latest`, T=0.65 | 90% | 74% | 75% | 0.059 | 62% | **99%** (72%) | 1 / 29 | $1.48 | 327 ms | 94% | $0.012 |
+| `baseten/mammoth-1`, T=0.66 | 91% | 68% | 76% | 0.035 | 60% | 94% (69%) | 5 / 27 | $1.41 | 309 ms | 96% | $0.070 |
+| `perplexity/pplx-decider-flash-v1.3:free`, T=0.72 | 89% | 69% | **82%** | 0.065 | 59% | 89% (68%) | 8 / 25 | $1.17 | 264 ms | 98% | **$0** |
+| `baseten/joey-1`, T=0.60 | 90% | 62% | 62% | 0.062 | 57% | 91% (70%) | 7 / 27 | $1.25 | 268 ms | 98% | $0.007 |
+| `liquid/d1.2`, T=0.51 | **95%** | 71% | 74% | 0.074 | 57% | 90% (68%) | 8 / 26 | $1.24 | 308 ms | 96% | $0.010 |
+| `microsoft/microsoft-decision-1.1` | 89% | 66% | 74% | 0.065 | 56% | 91% (69%) | 7 / 28 | $1.29 | 378 ms | 100% | $0.023 |
+| `baseten/bison-1`, T=0.69 | 90% | 69% | 75% | 0.052 | 56% | 92% (69%) | 6 / 29 | $1.13 | 296 ms | 96% | $0.072 |
+| `openai/gpt-6-luna-decisions`, T=0.74 | 84% | 61% | 81% | 0.069 | 56% | 84% (64%) | 14 / 21 | $0.95 | 412 ms | 91% | $0.088 |
+| `nace-ai/drex-max` | 85% | 72% | 69% | 0.054 | 56% | **99%** (73%) | 1 / 34 | $1.58 | 882 ms | 97% | $0.046 |
+| `cloudflare/clef-flash`, T=0.58 | 88% | 64% | 78% | **0.030** | 54% | 94% (71%) | 5 / 32 | $1.39 | 355 ms | 100% | $0.032 |
+| `cloudflare/clef-omni`, T=0.53 | 91% | 66% | 71% | 0.034 | 52% | 92% (71%) | 6 / 32 | $1.53 | 236 ms | 100% | $0.130 |
+| `baseten/groundhog-1`, T=0.83 | 86% | 72% | 76% | 0.045 | 51% | 94% (72%) | 5 / 34 | $1.34 | 288 ms | 92% | $0.025 |
+| `baseten/elephant-1`, T=0.84 | 85% | 69% | 80% | 0.130 | 50% | 86% (67%) | 11 / 29 | $1.15 | 283 ms | 100% | $0.025 |
+| `heygen/heygen-decision-1-turbo` | 88% | 70% | 75% | 0.038 | 50% | 94% (73%) | 5 / 35 | $1.34 | 505 ms | 100% | $0.197 |
+| `antdigital/lingdt-decision-fast-1.0:free`, T=2.18 | 86% | 57% | 70% | 0.053 | 46% | 94% (73%) | 4 / 39 | $1.78 | 977 ms | 96% | $0 |
+| `respan/span-02` | 84% | 66% | 61% | 0.090 | 50% | 96% (74%) | 3 / 37 | $1.59 | 192 ms | 90% | $0.013 |
+| `cloudflare/clef`, T=0.57 | 82% | 61% | 80% | 0.086 | 48% | **99%** (74%) | 1 / 41 | $1.77 | 249 ms | 100% | $0.192 |
+| `jaredpalmer/kev-4b`, T=0.44 | 86% | 51% | 61% | 0.081 | 45% | 81% (66%) | 16 / 28 | $0.68 | 795 ms | 90% | $0.021 |
+| `scaledown/classify-1`, T=0.55 | 82% | 65% | 68% | 0.073 | 44% | 88% (71%) | 10 / 35 | $1.02 | 553 ms | 88% | $0.079 |
+| Earlier run the same day, no option-order check: | | | | | | | | | | | |
+| `heygen/heygen-decision-1` | 86% | 71% | 71% | 0.079 | 52% | 96% (73%) | 3 / 35 | $1.38 | 507 ms | | $0.454 |
+| `parallel/decisions-fast`, T=1.13 | 88% | 65% | 57% | 0.100 | 51% | 96% (73%) | 3 / 36 | $1.56 | 876 ms | | $0.988 |
+| `nace-ai/drex-v2.0` | 85% | 61% | 45% | 0.060 | 45% | 84% (69%) | 13 / 31 | $0.93 | 425 ms | | $0.030 |
+| `upstage/solar-decide`, T=2.62 | 88% | 68% | 44% | 0.229 | 32% | 92% (77%) | 7 / 47 | $1.80 | 2,213 ms | | $0.112 |
+
+Controls on the same prompts (no decision model): gold route $1.16 and 100% adequate by definition.
+
+| Always | Adequate | Est. model cost |
+|---|---|---|
+| `deepseek-v4.1-flash-1017` | 52% | $0.03 |
+| `gpt-6-luna` | 65% | $0.06 |
+| `claude-sonnet-5.5` | 88% | $1.15 |
+| `claude-opus-5.5` | 100% | $2.29 |
+
+The same check on the second prompt set (138 prompts, temperatures fitted on the first set, so out of sample):
+
+| Model | Topic | Complexity exact | Risk exact | ECE | Route = gold | Adequate (shuffled) | Cheaper / pricier | Est. model cost |
+|---|---|---|---|---|---|---|---|---|
+| `liquid/d1.3-ultra`, T=0.33 | 88% | **75%** | 71% | 0.077 | **67%** | 88% (66%) | 17 / 29 | $2.10 |
+| `upstage/solar-decide-flash`, T=1.25 | 84% | 70% | 64% | 0.067 | 61% | 80% (63%) | 28 / 26 | $2.32 |
+| Jev 1.14 | 89% | 68% | 58% | 0.057 | 60% | 90% (69%) | 13 / 42 | $2.71 |
+| `liquid/d1.2`, T=0.51 | 85% | 71% | 67% | **0.055** | 59% | 92% (70%) | 11 / 45 | $2.38 |
+| `microsoft/microsoft-decision-1.1` | 88% | 70% | 64% | 0.056 | 59% | 91% (70%) | 13 / 43 | $2.29 |
+| `openai/gpt-6-luna-decisions`, T=0.74 | 85% | 65% | **77%** | 0.081 | 57% | 84% (67%) | 22 / 38 | $1.88 |
+| `baseten/mammoth-1`, T=0.66 | **90%** | 65% | 71% | 0.061 | 56% | 94% (72%) | 8 / 53 | $2.94 |
+| `perplexity/pplx-decider-flash-v1.3:free`, T=0.72 | 84% | 60% | 70% | 0.084 | 55% | 83% (67%) | 23 / 39 | $2.00 |
+| `~perplexity/pplx-decider-latest`, T=0.65 | 89% | 63% | 70% | 0.053 | 51% | **96%** (73%) | 6 / 61 | $3.25 |
+| `cloudflare/clef-omni`, T=0.53 | 83% | 61% | 68% | 0.136 | 49% | 93% (73%) | 10 / 61 | $3.27 |
+| `baseten/joey-1`, T=0.60 | 76% | 59% | 61% | 0.101 | 47% | 87% (72%) | 18 / 55 | $2.14 |
+| `cloudflare/clef-flash`, T=0.58 | 82% | 52% | 64% | 0.105 | 43% | 89% (73%) | 15 / 63 | $2.68 |
+
+Controls there: gold $2.00, always Sonnet 5.5 88% adequate at $2.01, always Opus 5.5 $4.02.
+
+- **Jev is no longer alone, and no longer first.** `liquid/d1.3-ultra` is ahead of Jev 1.14 on topic, complexity,
+  risk and route match on the first set, and on complexity, risk and route match on the second, at about half the
+  price per decision. It needs its temperature (T=0.33): as shipped it is confident on 48% of answers and matches
+  the gold route 44% of the time. It also under-provisions more than Jev (11 and 17 prompts against 4 and 13).
+- **The field is tight.** Every hosted model measured is within six points of Jev on topic (82–95%) and 18 of 25
+  beat it on risk.
+  What separates them is complexity and confidence calibration, which is what the router's floor depends on.
+- **`pplx-decider` is the safe choice, not the cheap one.** 99% and 96% adequate, one or six under-provisioned
+  routes, but it over-provisions the most on the second set ($3.25 against a gold cost of $2.00).
+- **Free works.** `pplx-decider-flash-v1.3:free` costs nothing per decision and is within a few points of Jev on
+  both sets. Free routes are rate-limited: the non-flash free route answered HTTP 429 on 34 of 80 prompts.
+- **The routing is real, the saving is smaller than "always Opus" suggests.** Every hosted model is 15 to 27 points
+  above its own shuffled control, so the decisions carry information beyond the mix of models. But "always
+  Sonnet 5.5" is adequate on 88% of prompts for $1.15 and $2.01, which is cheaper than what Jev routes ($1.46 and
+  $2.71) and close to it on adequacy (96% and 90%). Against a fixed mid-tier model the router buys quality on the
+  hard prompts, not a lower bill. The bill only drops with a decision model that over-provisions less, which is
+  what `d1.3-ultra` does ($1.10 and $2.10).
+- **Option order barely matters** for most (94–100% same topic), less so for `solar-decide-flash` (86%),
+  `scaledown/classify-1` (88%), `span-02`, `kev-4b` (90%) and `gpt-6-luna-decisions` (91%).
+- **Not measured:** `google/gemini-decision-1` (HTTP 404: no endpoint allowed by this account's data policy),
+  `morph/reflex` (HTTP 424, provider down), `togethercomputer/tev1-4b-experimental` (not served).
+  `scaledown/classify-1` takes the state as text only, which the bench now sends for it.
+- **Prices moved the day after.** The last four rows of the main table (`span-02`, `clef`, `kev-4b`,
+  `scaledown/classify-1`) were re-run on 2026-12-12, after the account ran out of credits. By then
+  `deepseek/deepseek-v4.1-flash-1017` listed $0.15 / $0.60 instead of $0.045 / $0.25, and twice that on weekdays at
+  01:00–04:00 and 06:00–10:00 UTC. They were run with `-config-prices`, which keeps the prices in `config.yaml`
+  (the ones of the first run), so the table is on one price list. On the new prices the same decisions give
+  different route matches (for example `kev-4b` 62% instead of 45%), because Qwen and GPT-6 Luna become cheaper
+  than DeepSeek for most prompts. The gateway reads the new base price at startup; it does not yet apply
+  time-of-day prices.
+- **Caveats.** 80 and 138 prompts; one run each; the temperatures are fitted on the first set; the second set's
+  labels are a draft; `risk_offset: -0.3` was tuned for Jev and is applied to everyone; latency is from one
+  location on one evening.
+
+### Laya 0.6.0 and VegaML 0.20.8
+
+| | Topic | Complexity exact | Risk exact | ECE | Route = gold | Est. model cost | Latency p50 |
+|---|---|---|---|---|---|---|---|
+| Laya English / multilingual / auto / typed-decisions, `laya` 0.6.0 | 59% / 45% / 56% / 71% | 45% / 39% / 45% / 41% | 31% / 26% / 30% / 34% | 0.171 / 0.264 / 0.140 / 0.509 | 20% / 25% / 21% / 12% | $1.74 / $1.11 / $1.63 / $2.32 | 315 / 135 / 311 / 340 ms |
+| Laya 0.6 vega engine, zero-shot (`laya-vega`) | 49% | 35% | 56% | 0.272 | 19% | $0.65 | 1,353 ms |
+| Laya 0.6 `model-routing` fitted heads (`laya-routing`) | 49% | 31% | 51% | 0.272 | 12% | $2.95 | 1,580 ms |
+
+- **The encoder checkpoints give the same answers as on 0.4.2**: topic, complexity, risk and ECE are identical to
+  the October run for all four.
+- **The vega engine inside Laya is VegaML 0.20.8**, and zero-shot it scores what VegaML 0.20.1 scored (49% topic,
+  35% complexity, 56% risk). The bug fixes between 0.20.1 and 0.20.8 do not move this benchmark. Not re-run: the
+  few-shot heads.
+- **Laya's shipped `model-routing` heads do not transfer.** They answer Laya's own two questions (tier: fast /
+  capable / frontier; high stakes: yes / no), so the sidecar maps them onto complexity and risk (the mapping is
+  ours, see `routing_answers` in `sidecar/laya_server.py`). On these prompts the tier head says "frontier" far too
+  often: 69 of 80 routes are pricier than gold and the estimated cost is above "always Opus". The heads were fitted
+  on generic assistant requests and checked on 12 records.
+- **VegaML's Gemma 4 readers cannot be tried as shipped.** The published `vega-U` checkpoint has a port for
+  Qwen3.5-0.8B only; a Gemma 4 E2B reader has to be attached locally with `vegaml.attach`.
+
+### New local models: GLiNER2.5-Decide, Strands Decider 2B, d1-Omni-2B
+
+Same 80 prompts, M4 16 GB.
+
+| | Topic | Complexity exact | Risk exact | Private detected | ECE | Route = gold | Adequate (shuffled) | Est. model cost | Latency p50 |
+|---|---|---|---|---|---|---|---|---|---|
+| GLiNER2.5-multi-Decide, 287M, CPU | 55% | 36% | 25% | 94% | 0.245 | 15% | 100% (97%) | $2.59 | **185 ms** |
+| GLiNER2.5-Decide (English), CPU | 75% | 45% | 25% | 95% | 0.398 | 18% | 96% (91%) | $1.34 | 450 ms |
+| GLiNER2.5-Decide, T=0.36 | 75% | 45% | 25% | 95% | 0.107 | 22% | 81% (77%) | $0.90 | 450 ms |
+| Strands Decider 2B v21, MPS | 81% | 51% | **66%** | 94% | 0.075 | 41% | 90% (74%) | $0.86 | 1,665 ms |
+| d1-Omni-2B, MPS | **84%** | **68%** | 56% | **99%** | 0.147 | 38% | 92% (75%) | $1.28 | 492 ms |
+| d1-Omni-2B, T=0.65 | **84%** | **68%** | 56% | **99%** | **0.064** | **49%** | 88% (70%) | $1.07 | 488 ms |
+
+```bash
+uv venv -p 3.12 sidecar/.venv-gliner && uv pip install -p sidecar/.venv-gliner/bin/python "gliner2[local]"
+sidecar/.venv-gliner/bin/python sidecar/gliner_server.py                                   # :8798, bench: gliner-multi
+sidecar/.venv-gliner/bin/python sidecar/gliner_server.py --model fastino/GLiNER2.5-Decide  # bench: gliner-en
+uv venv -p 3.12 sidecar/.venv-strands && uv pip install -p sidecar/.venv-strands/bin/python strands-decider
+sidecar/.venv-strands/bin/strands-decider serve StrandsAgents/strands-decider-2B-hobson-v21 \
+  --port 8799 --device mps                                                                  # bench: strands-2b
+sidecar/.venv-d1/bin/python sidecar/d1_server.py --model LiquidAI/d1-Omni-2B               # bench: d1-omni-2b
+```
+
+- **d1-Omni-2B is the best local model here on complexity** (68%, Jev: 69%), which is where every other open model
+  falls short. With T=0.65 it matches the gold route 49% of the time, and 43% on the second prompt set. It needs
+  `transformers` 5.19: 5.27 fails to load its custom code. LFM Open License, not Apache-2.0.
+- **Strands Decider 2B is calibrated as shipped** (ECE 0.075, the only local model that needs no temperature) and
+  Apache-2.0, with its own `/v1/systemone` server. Four questions take 1.7 s on the M4 through PyTorch MPS, far
+  from the 153 ms its card reports for small tasks on an M3.
+- **GLiNER2.5-Decide is a topic classifier, not a router.** The English model gets 75% topic (88% on the
+  multilingual group) on CPU. It takes label sets and no instructions, and its scores for ordered levels are flat:
+  risk comes out as level 1 on all 80 prompts and complexity as 1 or 2 on all of them. It is small, Apache-2.0 and
+  has a fine-tuning path, so it is a base to train, not something to use zero-shot.
+- **Not tried:** Kev-9B in 8-bit MLX (9.9 GB resident on the card's own M4 Max measurement, against 16 GB here,
+  and its loader is an unmerged patch); Olala's official MLX repo (28.5 GB, same weights, only the chat template
+  changed); Strands Decider v2 on Gemma 4 E2B (5.1B parameters, about 10 GB in bf16, on a 16 GB machine).
 
 ## Results
 

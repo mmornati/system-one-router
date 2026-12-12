@@ -16,6 +16,8 @@ type Report struct {
 	Config []ModelInfo    `json:"models"`
 	Cases  []Case         `json:"cases"`
 	Runs   []*ProviderRun `json:"runs"`
+	// Baselines are routers that ignore the prompt: always the same model.
+	Baselines []Baseline `json:"baselines"`
 }
 
 type ModelInfo struct {
@@ -177,7 +179,10 @@ th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 <tr><td>Confident answers (≥ 0.8)</td>{{range .Runs}}<td>{{pct .Summary.HighConfShare}}</td>{{end}}</tr>
 <tr><td>Accuracy when confident / unsure</td>{{range .Runs}}<td>{{pct .Summary.HighConfAcc}} / {{pct .Summary.LowConfAcc}}</td>{{end}}</tr>
 <tr><td>Calibration error (ECE, lower is better)</td>{{range .Runs}}<td>{{f3 .Summary.ECE}}</td>{{end}}</tr>
+<tr><td>Same topic with options in reverse order</td>{{range .Runs}}<td>{{pct .Summary.OrderStable}}</td>{{end}}</tr>
+<tr><td>Fitted temperature (1 = leave as is)</td>{{range .Runs}}<td>{{f2 .Summary.FittedT}}</td>{{end}}</tr>
 <tr><td>Route matches gold route</td>{{range .Runs}}<td>{{pct .Summary.RouteMatch}}</td>{{end}}</tr>
+<tr><td>Adequate model (clears the gold floor)</td>{{range .Runs}}<td>{{pct .Summary.Adequate}} <span class="chip">same models shuffled: {{pct .Summary.ShuffleAdequate}}, {{usd .Summary.ShuffleCost}}</span></td>{{end}}</tr>
 <tr><td>Under- / over-provisioned routes</td>{{range .Runs}}<td>{{.Summary.UnderProvisioned}} / {{.Summary.OverProvisioned}}</td>{{end}}</tr>
 <tr><td>Est. model cost: routed / gold</td>{{range .Runs}}<td>{{usd .Summary.RoutedCost}} / {{usd .Summary.GoldCost}} <span class="chip">−{{savings .Summary}} vs always {{short $.Top}}</span></td>{{end}}</tr>
 <tr><td>Decision latency p50 / p90</td>{{range .Runs}}<td>{{.Summary.P50}} ms / {{.Summary.P90}} ms</td>{{end}}</tr>
@@ -186,6 +191,14 @@ th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 <tr><td>Errors</td>{{range .Runs}}<td>{{.Summary.Errors}}</td>{{end}}</tr>
 </table>
 <p class="legend">Under-provisioned: routed to a cheaper model than the labels call for (quality risk). Over-provisioned: routed to a pricier one (money wasted). Costs are estimates from prompt length and expected output per complexity level, at live OpenRouter prices.</p></div>
+
+<h2>Controls: no decision model</h2>
+<div class="card"><table class="metrics">
+<tr><th>Router</th><th>Adequate model</th><th>Route matches gold route</th><th>Est. model cost</th></tr>
+{{range .Baselines}}<tr><td>Always {{short .Model}}</td><td>{{pct .Adequate}}</td><td>{{pct .RouteMatch}}</td><td>{{usd .Cost}}</td></tr>{{end}}
+</table>
+<p class="legend">A router has to beat two controls. "Always X" sends every prompt to one model. "Same models shuffled" (Summary) keeps a provider's mix of models but deals it to the prompts at random, so the gap to its real "adequate" share is what the decision adds beyond picking a mix. Adequate: the routed model clears the quality floor that the human labels call for.</p>
+</div>
 
 <h2>Where requests would go</h2>
 <div class="card">

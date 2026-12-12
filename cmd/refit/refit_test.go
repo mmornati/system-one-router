@@ -16,8 +16,8 @@ import (
 
 const (
 	qwen     = "qwen/qwen3.7-flash"
-	deepseek = "deepseek/deepseek-v4.1-flash"
-	sonnet   = "anthropic/claude-sonnet-5"
+	deepseek = "deepseek/deepseek-v4.1-flash-1017"
+	sonnet   = "anthropic/claude-sonnet-5.5"
 )
 
 func testConfig(t *testing.T) *config.Config {
@@ -84,7 +84,7 @@ type route struct {
 var routes = map[string][]route{
 	qwen:                        {{"chat", 0, 0}, {"writing", 0, 0}},
 	deepseek:                    {{"docs", 1, 0}, {"chat", 0, 0}},
-	"openai/gpt-5.6-luna":       {{"writing", 1, 0}, {"docs", 0, 0}},
+	"openai/gpt-6-luna":         {{"writing", 1, 0}, {"docs", 0, 0}},
 	sonnet:                      {{"debugging", 2, 1}, {"code-gen", 1, 0}},
 	"anthropic/claude-opus-5.5": {{"architecture", 3, 1}, {"debugging", 2, 1}},
 }
@@ -102,7 +102,7 @@ func (b *logBuilder) population(n int, pOK float64, models ...string) {
 	}
 }
 
-var others = []string{qwen, "openai/gpt-5.6-luna", sonnet, "anthropic/claude-opus-5.5"}
+var others = []string{qwen, "openai/gpt-6-luna", sonnet, "anthropic/claude-opus-5.5"}
 
 func TestFitChecksMoveSkill(t *testing.T) {
 	var b logBuilder

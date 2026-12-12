@@ -93,11 +93,11 @@ escalations per model.
 
 ## 📏 By the numbers
 
-80 labelled prompts, [Jev 1.13](docs/benchmark.md) as the decision model ([live report](https://mmornati.github.io/system-one-router/)):
+80 labelled prompts, [Jev 1.13](docs/benchmark.md) as the decision model, December 2026 model pool ([live report](https://mmornati.github.io/system-one-router/)):
 
 | 🎯 Topic accuracy | 🛣️ Same route as human labels | 💰 Model cost vs always-Opus | ⚡ Decision latency | 🪙 Decision cost |
 |:---:|:---:|:---:|:---:|:---:|
-| **89%** | **72%** | **$1.37** vs $2.40 (−43%) | **268 ms** p50 | **$0.04** / 1k requests |
+| **88%** | **61%** | **$1.35** vs $2.38 (−43%) | **267 ms** p50 | **$0.04** / 1k requests |
 
 ## 🚀 Quickstart
 
@@ -141,7 +141,7 @@ More in [Getting started](docs/getting-started.md).
 | ✅ [Check and escalate](docs/check-and-escalate.md) | Answer check and escalation |
 | 📊 [Dashboard & event log](docs/observability.md) | `/dashboard`, `decisions.jsonl` |
 | 🔁 [Re-fitting skills](docs/refit.md) | Learn skills from outcomes |
-| 📏 [Benchmark](docs/benchmark.md) | Jev vs Laya, Von, Kev, Clef-flash, VegaML, LiquidAI d1, Olala: full results |
+| 📏 [Benchmark](docs/benchmark.md) | Jev vs 25 hosted decision models and the open ones (Laya, Kev, Clef, VegaML, d1, GLiNER, Strands): full results |
 | 🦙 [Laya sidecar](docs/laya-sidecar.md) | Local decision model |
 | 🏗️ [Architecture](docs/architecture.md) | Code layout, make targets |
 | 🗺️ [Roadmap](docs/roadmap.md) | Done and next |

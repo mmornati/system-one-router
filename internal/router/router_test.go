@@ -29,10 +29,10 @@ func TestScoreTiers(t *testing.T) {
 		want     string
 	}{
 		{"trivial chat", "chat", 0, 0, 0.99, "qwen/qwen3.7-flash"},
-		{"simple code", "code-gen", 1, 0, 0.99, "deepseek/deepseek-v4.1-flash"},
-		{"substantial debugging", "debugging", 2, 1, 0.99, "anthropic/claude-sonnet-5"},
+		{"simple code", "code-gen", 1, 0, 0.99, "deepseek/deepseek-v4.1-flash-1017"},
+		{"substantial debugging", "debugging", 2, 1, 0.99, "anthropic/claude-sonnet-5.5"},
 		{"hard architecture", "architecture", 3, 1, 0.99, "anthropic/claude-opus-5.5"},
-		{"low confidence bumps tier", "code-gen", 1, 0, 0.4, "openai/gpt-5.6-luna"},
+		{"low confidence bumps tier", "code-gen", 1, 0, 0.4, "openai/gpt-6-luna"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -57,7 +57,7 @@ func TestScoreConstraints(t *testing.T) {
 		return 0
 	}}
 	best, _, _ := Score(cfg, sig, Needs{InputTokens: 500}, env)
-	if best.ID != "anthropic/claude-sonnet-5" || !strings.HasPrefix(best.Why, "escalated") {
+	if best.ID != "anthropic/claude-sonnet-5.5" || !strings.HasPrefix(best.Why, "escalated") {
 		t.Fatalf("budget: got %+v", best)
 	}
 
@@ -137,7 +137,7 @@ func TestRouteStickyAndFallback(t *testing.T) {
 	rt := New(cfg, &decision.Selector{Mode: "jev", Providers: map[string]decision.Provider{"jev": jev}})
 
 	first := rt.Route(context.Background(), Request{FirstUser: "write a csv parser", LastUser: "write a csv parser", UserTurns: 1}, "id-1")
-	if first.Model != "deepseek/deepseek-v4.1-flash" {
+	if first.Model != "deepseek/deepseek-v4.1-flash-1017" {
 		t.Fatalf("first: %+v", first)
 	}
 	next := rt.Route(context.Background(), Request{FirstUser: "write a csv parser", LastUser: "now add tests", UserTurns: 2}, "id-2")
@@ -173,9 +173,9 @@ func TestEscalationTarget(t *testing.T) {
 	rt := New(cfg, &decision.Selector{})
 	d := &Decision{Candidates: []Candidate{
 		{ID: "anthropic/claude-opus-5.5", Skill: 0.95, EstCost: 0.1, Why: "no vision"},
-		{ID: "anthropic/claude-sonnet-5", Skill: 0.85, EstCost: 0.05, Eligible: true},
-		{ID: "openai/gpt-5.6-luna", Skill: 0.80, EstCost: 0.01, Why: "below quality floor"},
-		{ID: "deepseek/deepseek-v4.1-flash", Skill: 0.53, EstCost: 0.001, Eligible: true},
+		{ID: "anthropic/claude-sonnet-5.5", Skill: 0.85, EstCost: 0.05, Eligible: true},
+		{ID: "openai/gpt-6-luna", Skill: 0.80, EstCost: 0.01, Why: "below quality floor"},
+		{ID: "deepseek/deepseek-v4.1-flash-1017", Skill: 0.53, EstCost: 0.001, Eligible: true},
 		{ID: "qwen/qwen3.7-flash", Skill: 0.50, EstCost: 0.0005, Eligible: true},
 	}}
 	cases := []struct {
@@ -183,9 +183,9 @@ func TestEscalationTarget(t *testing.T) {
 		exclude       []string
 		want          string
 	}{
-		{"cheapest clearly stronger, floor ignored", "qwen/qwen3.7-flash", nil, "openai/gpt-5.6-luna"},
-		{"excluded models skipped", "qwen/qwen3.7-flash", []string{"openai/gpt-5.6-luna"}, "anthropic/claude-sonnet-5"},
-		{"incapable model never picked", "anthropic/claude-sonnet-5", nil, ""},
+		{"cheapest clearly stronger, floor ignored", "qwen/qwen3.7-flash", nil, "openai/gpt-6-luna"},
+		{"excluded models skipped", "qwen/qwen3.7-flash", []string{"openai/gpt-6-luna"}, "anthropic/claude-sonnet-5.5"},
+		{"incapable model never picked", "anthropic/claude-sonnet-5.5", nil, ""},
 		{"unknown current model", "nope", nil, ""},
 	}
 	for _, c := range cases {
@@ -198,7 +198,7 @@ func TestEscalationTarget(t *testing.T) {
 
 	// Nothing clears the margin: the most skilled stronger model still beats staying put.
 	small := &Decision{Candidates: d.Candidates[3:]}
-	if got := rt.EscalationTarget(small, "qwen/qwen3.7-flash", nil); got != "deepseek/deepseek-v4.1-flash" {
+	if got := rt.EscalationTarget(small, "qwen/qwen3.7-flash", nil); got != "deepseek/deepseek-v4.1-flash-1017" {
 		t.Fatalf("within margin: got %q", got)
 	}
 	// Private + local_only: no local model to escalate to.
@@ -207,9 +207,9 @@ func TestEscalationTarget(t *testing.T) {
 		t.Fatalf("local only: got %q", got)
 	}
 	// Budget exhausted since routing.
-	opus := &Decision{Candidates: []Candidate{{ID: "anthropic/claude-sonnet-5", Skill: 0.85, Eligible: true}, {ID: "anthropic/claude-opus-5.5", Skill: 0.95, Eligible: true}}}
+	opus := &Decision{Candidates: []Candidate{{ID: "anthropic/claude-sonnet-5.5", Skill: 0.85, Eligible: true}, {ID: "anthropic/claude-opus-5.5", Skill: 0.95, Eligible: true}}}
 	rt.Tracker.AddSpend("anthropic/claude-opus-5.5", 100)
-	if got := rt.EscalationTarget(opus, "anthropic/claude-sonnet-5", nil); got != "" {
+	if got := rt.EscalationTarget(opus, "anthropic/claude-sonnet-5.5", nil); got != "" {
 		t.Fatalf("budget: got %q", got)
 	}
 }
@@ -303,6 +303,7 @@ func TestStickyDoesNotCarrySecretsOffMachine(t *testing.T) {
 func TestRouteExplore(t *testing.T) {
 	cfg := testConfig(t)
 	cfg.Routing.Explore = 0.1
+	cfg.Model("qwen/qwen3.7-flash").OutputMultiplier = 1 // keep it the cheapest model, just below the floor
 	route := func(draw float64, topic string, cx, risk float64) *Decision {
 		jev := &fakeProvider{name: "jev", res: jevAnswer(topic, 0.95, cx, risk)}
 		rt := New(cfg, &decision.Selector{Mode: "jev", Providers: map[string]decision.Provider{"jev": jev}})
@@ -313,7 +314,7 @@ func TestRouteExplore(t *testing.T) {
 	if d := route(0.05, "code-gen", 1, 0.3); d.Model != "qwen/qwen3.7-flash" || !strings.HasPrefix(d.Reason, "explore: ") {
 		t.Fatalf("explore: %s %q", d.Model, d.Reason)
 	}
-	if d := route(0.5, "code-gen", 1, 0.3); d.Model != "deepseek/deepseek-v4.1-flash" {
+	if d := route(0.5, "code-gen", 1, 0.3); d.Model != "deepseek/deepseek-v4.1-flash-1017" {
 		t.Fatalf("draw above rate: %s", d.Model)
 	}
 	// Too complex or risky: never explore.
@@ -328,7 +329,22 @@ func TestRouteExplore(t *testing.T) {
 		t.Fatalf("cheapest: %s %q", d.Model, d.Reason)
 	}
 	cfg.Routing.Explore = 0
-	if d := route(0, "code-gen", 1, 0.3); d.Model != "deepseek/deepseek-v4.1-flash" {
+	if d := route(0, "code-gen", 1, 0.3); d.Model != "deepseek/deepseek-v4.1-flash-1017" {
 		t.Fatalf("off: %s", d.Model)
+	}
+}
+
+func TestPriceTiers(t *testing.T) {
+	p := config.Price{In: 0.03, Out: 0.13, Tiers: []config.PriceTier{
+		{MinPromptTokens: 256000, In: 0.20, Out: 0.80},
+		{MinPromptTokens: 32000, In: 0.10, Out: 0.40},
+	}}
+	for _, c := range []struct {
+		tokens  int
+		in, out float64
+	}{{100, 0.03, 0.13}, {31999, 0.03, 0.13}, {32000, 0.10, 0.40}, {300000, 0.20, 0.80}} {
+		if in, out := p.At(c.tokens); in != c.in || out != c.out {
+			t.Errorf("At(%d) = %v/%v, want %v/%v", c.tokens, in, out, c.in, c.out)
+		}
 	}
 }

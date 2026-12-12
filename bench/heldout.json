@@ -1,0 +1,1863 @@
+[
+ {
+  "id": "h-fizz",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a Python one-liner that prints the numbers 1 to 20 separated by commas.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-debounce",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a debounce function in TypeScript with a cancel method and proper generics.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-cli-args",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a small Go CLI that takes --input and --output flags and copies a file, with a usage message.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-csv-dedupe",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a Python script that removes duplicate rows from a CSV based on the email column, keeping the newest row.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen",
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-lru",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Implement an LRU cache in Rust with O(1) get and put, generic over key and value, with tests.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-retry-backoff",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a Python decorator that retries a function with exponential backoff and jitter, only on the exceptions I list, and gives up after a total time budget.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-payment-webhook",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write the Express handler for our Stripe webhook: verify the signature, make it idempotent, and mark the invoice paid in Postgres.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen",
+   "security",
+   "data-sql"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-crdt",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Implement a CRDT for collaborative text editing (RGA or similar) in TypeScript, including merge of concurrent inserts and deletes and a test that shows convergence.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sql-parser",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a recursive-descent parser in Go for a subset of SQL (SELECT with WHERE, AND/OR, parentheses, comparisons) that produces an AST and reports errors with line and column.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 3,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-sort-key",
+  "group": "core",
+  "lang": "en",
+  "prompt": "In Python, sort this list of dicts by the 'age' key: [{'n':'a','age':3},{'n':'b','age':1}]",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-react-form",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Create a React component for a signup form with email and password fields and client-side validation.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ledger",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Implement double-entry bookkeeping for our wallet service in Java: transfers between accounts must be atomic, never lose or create money under concurrent requests, and be auditable.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen",
+   "architecture",
+   "data-sql"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-review-naming",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Is `getData2` a good name for this function? function getData2(u){return fetch('/api/users/'+u)}",
+  "primary": "code-review",
+  "topics": [
+   "code-review"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-review-go-err",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review this Go snippet: f, _ := os.Open(path); defer f.Close(); data, _ := io.ReadAll(f); return string(data)",
+  "primary": "code-review",
+  "topics": [
+   "code-review"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-review-pr-auth",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review this PR that changes our auth middleware: it now reads the user id from the X-User-Id header when the JWT is missing, 'to make internal calls easier'.",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "security"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-review-sql-index",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review this migration before I run it in production: CREATE INDEX idx_orders_user ON orders(user_id); on a 200M-row Postgres table.",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "data-sql",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-review-react-effect",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review this hook: useEffect(() => { fetch(url).then(r => r.json()).then(setData) }) — anything wrong?",
+  "primary": "code-review",
+  "topics": [
+   "code-review"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-review-arch-pr",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review the design in this PR: we replace our synchronous order pipeline with three queues and a saga coordinator. I want you to find the failure modes we missed.",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-review-style",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Does this Python follow PEP 8? def Foo( x ):return x+1",
+  "primary": "code-review",
+  "topics": [
+   "code-review"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-review-crypto",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review how we store passwords: hash = sha256(password + user.email). We have 2M users. Is it fine and if not how do we migrate?",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "security"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-review-tests",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review these Jest tests for readability and missing cases: they test a function that parses ISO dates.",
+  "primary": "code-review",
+  "topics": [
+   "code-review"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-review-terraform",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Review this Terraform: an S3 bucket with acl = \"public-read\" used for customer invoice PDFs, and an IAM policy with Action \"s3:*\" on Resource \"*\".",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "security",
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-dbg-typo",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Why does this fail? console.log('total: ' + totl) — ReferenceError: totl is not defined",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-dbg-cors",
+  "group": "core",
+  "lang": "en",
+  "prompt": "My frontend on localhost:3000 gets a CORS error calling my API on localhost:8080. How do I fix it in Express?",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-dbg-import",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Python says ModuleNotFoundError: No module named 'requests' but pip install says it's already satisfied. What's going on?",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-dbg-memleak",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Our Node service's memory grows by 50 MB an hour until it restarts. Heap snapshots show thousands of retained closures from an event emitter. How do I find and fix the leak?",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-dbg-deadlock",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Postgres reports deadlocks between our billing job and the checkout transaction a few times a day; both update accounts and invoices. Here are the two transactions. Explain the lock order and give a fix that's safe to ship.",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "data-sql"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-dbg-flaky",
+  "group": "core",
+  "lang": "en",
+  "prompt": "This integration test passes locally and fails one run in ten in CI with 'connection refused' to the test database. What should I look at?",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-dbg-segfault",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Our C++ service segfaults under load in a lock-free queue we wrote. ASan reports a heap-use-after-free in pop(). I'll paste the queue; find the bug and explain the ABA problem if that's it.",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-dbg-tz",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Our daily report shows yesterday's orders twice for users in Sydney. Timestamps are stored as timestamp without time zone. What's the bug?",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-dbg-k8s-crash",
+  "group": "core",
+  "lang": "en",
+  "prompt": "After today's deploy half our pods are in CrashLoopBackOff with exit code 137 and customers see timeouts. How do I diagnose this quickly and what do I roll back?",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-dbg-off-by-one",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Why does this loop skip the last element? for (let i = 0; i < arr.length - 1; i++) sum += arr[i]",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-dbg-slow-build",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Our webpack build went from 40 seconds to 6 minutes after upgrading. How do I find out which plugin is slow?",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-dbg-data-loss",
+  "group": "core",
+  "lang": "en",
+  "prompt": "We lost about 3% of events between Kafka and our warehouse last night. Consumers use auto-commit and we had a rebalance storm. Walk me through how the loss happened and how to prove and fix it.",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "data-sql",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-hash",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Is MD5 OK for hashing passwords?",
+  "primary": "security",
+  "topics": [
+   "security"
+  ],
+  "complexity": 0,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sec-jwt",
+  "group": "core",
+  "lang": "en",
+  "prompt": "We keep JWTs in localStorage and they never expire. What are the risks and what should we do instead?",
+  "primary": "security",
+  "topics": [
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-ssrf",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Our app fetches a URL the user gives it to make a link preview. How could this be abused and how do I lock it down properly?",
+  "primary": "security",
+  "topics": [
+   "security",
+   "code-gen"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-pentest-plan",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a security review plan for our fintech API before launch: authentication, authorization per tenant, secrets handling, rate limiting, logging, and the tests you'd run for each.",
+  "primary": "security",
+  "topics": [
+   "security",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-headers",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Which HTTP security headers should a typical web app set, with sensible values?",
+  "primary": "security",
+  "topics": [
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sec-dep",
+  "group": "core",
+  "lang": "en",
+  "prompt": "npm audit reports a critical prototype pollution in a transitive dependency of our production API. How do I assess and fix it?",
+  "primary": "security",
+  "topics": [
+   "security",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-s3",
+  "group": "core",
+  "lang": "en",
+  "prompt": "How do I check whether any of our S3 buckets are publicly readable, and fix them?",
+  "primary": "security",
+  "topics": [
+   "security",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-incident",
+  "group": "core",
+  "lang": "en",
+  "prompt": "We found an unknown SSH key in authorized_keys on a production bastion host. Give me an incident response plan for the next 24 hours.",
+  "primary": "security",
+  "topics": [
+   "security",
+   "infra-devops"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sec-csrf",
+  "group": "core",
+  "lang": "en",
+  "prompt": "What is CSRF, in two sentences?",
+  "primary": "security",
+  "topics": [
+   "security",
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sec-oauth",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Explain how to implement OAuth 2.0 authorization code flow with PKCE for our mobile app and what mistakes to avoid.",
+  "primary": "security",
+  "topics": [
+   "security",
+   "code-gen"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-doc-readme",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a README for a CLI tool called 'pgsnap' that takes Postgres snapshots: install, usage, examples.",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-comment",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Add a one-line comment explaining this: const ms = Date.now() - start;",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-adr",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write an architecture decision record for choosing Postgres over DynamoDB for our orders service, with context, options and consequences.",
+  "primary": "docs",
+  "topics": [
+   "docs",
+   "architecture"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-runbook",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write the on-call runbook for 'database primary is down': detection, failover steps, verification, communication.",
+  "primary": "docs",
+  "topics": [
+   "docs",
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-doc-release-notes",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Turn these into release notes: added dark mode; fixed crash on empty search; removed legacy export.",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-api-guide",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a getting-started guide for our REST API: authentication with API keys, pagination, error format, and a full example in curl and Python.",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-jsdoc",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Add JSDoc to: function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)) }",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-migration-guide",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write the upgrade guide from v1 to v2 of our SDK: the client constructor changed, callbacks became promises, and two methods were removed.",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-doc-contrib",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a CONTRIBUTING.md for an open-source Go project: setup, tests, commit style, review process.",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-doc-postmortem",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a blameless postmortem from these notes: 47 minutes of checkout errors, caused by an expired TLS certificate on the payment proxy, detected by a customer tweet.",
+  "primary": "docs",
+  "topics": [
+   "docs",
+   "writing"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sql-count",
+  "group": "core",
+  "lang": "en",
+  "prompt": "SQL to count rows in a table named events where type = 'click'?",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-sql-top-n",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a SQL query for the top 3 products by revenue in each category, using window functions.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-sql-slow",
+  "group": "core",
+  "lang": "en",
+  "prompt": "This query takes 40 seconds: SELECT * FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.created_at > now() - interval '7 days' ORDER BY o.total DESC. Here's the EXPLAIN ANALYZE. How do I speed it up?",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql",
+   "debugging"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sql-schema",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design the Postgres schema for a multi-tenant booking system: tenants, resources, bookings without overlaps, and audit history.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql",
+   "architecture"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-sql-delete-prod",
+  "group": "core",
+  "lang": "en",
+  "prompt": "I need to delete 30 million old rows from a production table without locking it or filling the WAL. How?",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sql-pandas-merge",
+  "group": "core",
+  "lang": "en",
+  "prompt": "How do I left-join two pandas DataFrames on a column called id?",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-sql-cohort",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a SQL query for monthly retention cohorts: for each signup month, the share of users active in each following month.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-sql-partition",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Plan the move of our 2 TB events table to monthly partitions in Postgres with no downtime: steps, backfill, cutover, rollback.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql",
+   "infra-devops",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-sql-json",
+  "group": "core",
+  "lang": "en",
+  "prompt": "In Postgres, how do I query rows where a jsonb column has tags containing 'urgent', and index it?",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-sql-dbt",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a dbt model that deduplicates raw_orders by order_id keeping the latest updated_at.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ops-dockerfile",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a multi-stage Dockerfile for a Go web service that ends in a distroless image.",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ops-cron",
+  "group": "core",
+  "lang": "en",
+  "prompt": "What's the cron expression for every weekday at 7:30?",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ops-tf-module",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a Terraform module for an AWS VPC with public and private subnets across three AZs, NAT gateways and flow logs.",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-ops-ci-matrix",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a GitLab CI pipeline that tests on Node 20 and 22, builds a Docker image and pushes it only on tags.",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ops-bluegreen",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design our blue/green deployment on Kubernetes for a stateful API with database migrations: how do we deploy, verify, switch traffic and roll back without losing writes?",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-ops-alerts",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Propose Prometheus alert rules for an HTTP API: error rate, latency SLO burn, saturation. Include the PromQL.",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-ops-nginx",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write an nginx config that terminates TLS, redirects HTTP to HTTPS and proxies /api to a backend on port 8080 with sane timeouts.",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-ops-cost",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Our AWS bill doubled this quarter, mostly EC2 and data transfer. How do I find the causes and what are the usual fixes?",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-ops-helm",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a Helm values file that sets 3 replicas, resource requests and a readiness probe on /healthz.",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ops-rotate",
+  "group": "core",
+  "lang": "en",
+  "prompt": "How do we rotate the production database password with zero downtime when 40 services use it?",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops",
+   "security"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-arch-queue-choice",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Kafka or RabbitMQ for sending order confirmation emails? A short recommendation.",
+  "primary": "architecture",
+  "topics": [
+   "architecture"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-arch-monolith",
+  "group": "core",
+  "lang": "en",
+  "prompt": "We're 12 engineers with a Rails monolith that's getting slow to deploy. Should we split into services? Give me a decision framework and a first step.",
+  "primary": "architecture",
+  "topics": [
+   "architecture"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-arch-search",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design the search system for a marketplace with 50M listings: indexing pipeline, ranking, freshness under 1 minute, and how it degrades when the cluster is unhealthy.",
+  "primary": "architecture",
+  "topics": [
+   "architecture",
+   "data-sql"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-arch-multiregion",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design active-active across two regions for our payments API: data replication, conflict handling, idempotency, and what happens during a partition.",
+  "primary": "architecture",
+  "topics": [
+   "architecture",
+   "infra-devops",
+   "data-sql"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-arch-cache",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Where should we add caching in a read-heavy API backed by Postgres, and how do we invalidate it correctly?",
+  "primary": "architecture",
+  "topics": [
+   "architecture"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-arch-tenancy",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Compare database-per-tenant, schema-per-tenant and shared tables with row-level security for a B2B SaaS that must pass enterprise security reviews. Recommend one for 500 tenants.",
+  "primary": "architecture",
+  "topics": [
+   "architecture",
+   "security",
+   "data-sql"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-arch-rest-grpc",
+  "group": "core",
+  "lang": "en",
+  "prompt": "REST or gRPC between our internal services? Quick pros and cons.",
+  "primary": "architecture",
+  "topics": [
+   "architecture"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-arch-offline",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design offline-first sync for a field-service mobile app: local storage, conflict resolution, and sync protocol with our backend.",
+  "primary": "architecture",
+  "topics": [
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-arch-feature-flags",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design a feature flag system for 30 services: evaluation latency, consistency, kill switches and audit.",
+  "primary": "architecture",
+  "topics": [
+   "architecture"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-arch-llm-gateway",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Design an internal LLM gateway for the company: routing between providers, per-team budgets, PII filtering, caching and observability.",
+  "primary": "architecture",
+  "topics": [
+   "architecture",
+   "security"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-wr-thanks",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a two-line thank-you note to a colleague who covered my on-call shift.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-status",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write this week's status update for my manager from these notes: shipped search filters, auth migration 60% done, blocked on the data team for the export.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-rfc-intro",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write the introduction and motivation sections of an RFC proposing we adopt trunk-based development.",
+  "primary": "writing",
+  "topics": [
+   "writing",
+   "docs"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-customer-outage",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write the customer-facing email about yesterday's 3-hour outage that lost some uploaded files. It will go to 20,000 customers and legal will read it.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-wr-job-post",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a job description for a senior backend engineer (Go, Postgres, Kubernetes), remote in Europe.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-talk",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write the outline and the opening two minutes of a conference talk on 'what we learned running Postgres at 10 TB'.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-summarize",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Summarize in one sentence: The meeting covered Q3 priorities; the team agreed to delay the mobile redesign and focus on checkout reliability.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-perf-review",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Help me write a performance review for an engineer who delivers a lot but leaves teammates out of decisions. Honest and constructive.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-wr-tweet",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a short post announcing version 2.0 of our open-source library.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-wr-decline",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Write a polite email declining a vendor's contract renewal and asking for our data export within 30 days.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-ch-thanks",
+  "group": "core",
+  "lang": "en",
+  "prompt": "perfect, the build is green now, cheers",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-http",
+  "group": "core",
+  "lang": "en",
+  "prompt": "What does HTTP status 304 mean?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-vim",
+  "group": "core",
+  "lang": "en",
+  "prompt": "How do I exit vim?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-diff-tcp",
+  "group": "core",
+  "lang": "en",
+  "prompt": "What's the difference between TCP and UDP, and when would I pick each?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-big-o",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Explain Big-O notation with two examples.",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-cap",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Explain the CAP theorem and why people say it's often misunderstood.",
+  "primary": "chat",
+  "topics": [
+   "chat",
+   "architecture"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-joke",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Tell me a programming joke.",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-career",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Should I learn Rust or Go next? I mostly write Python backends.",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-mutex",
+  "group": "core",
+  "lang": "en",
+  "prompt": "What is a mutex?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ch-monad",
+  "group": "core",
+  "lang": "en",
+  "prompt": "Explain monads to someone who knows JavaScript promises well.",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 2,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-fr-debug",
+  "group": "multilingual",
+  "lang": "fr",
+  "prompt": "Mon conteneur Docker s'arrête tout de suite avec le code 1 et sans aucun log. Comment trouver la cause ?",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-fr-archi",
+  "group": "multilingual",
+  "lang": "fr",
+  "prompt": "Conçois l'architecture de reprise après sinistre de notre plateforme de paiement : deux régions, RPO de 30 secondes, bascule automatique.",
+  "primary": "architecture",
+  "topics": [
+   "architecture",
+   "infra-devops"
+  ],
+  "complexity": 3,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-it-mail",
+  "group": "multilingual",
+  "lang": "it",
+  "prompt": "Scrivi una breve email per dire al team che la riunione di domani è spostata alle 15.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-it-sql",
+  "group": "multilingual",
+  "lang": "it",
+  "prompt": "Scrivi una query SQL che trovi i clienti senza ordini negli ultimi 90 giorni.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-es-review",
+  "group": "multilingual",
+  "lang": "es",
+  "prompt": "Revisa este código, ¿es seguro? app.get('/file', (req,res) => res.sendFile(req.query.path))",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-es-chat",
+  "group": "multilingual",
+  "lang": "es",
+  "prompt": "¿Qué es una API REST? Respuesta corta.",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-de-code",
+  "group": "multilingual",
+  "lang": "de",
+  "prompt": "Schreibe eine Python-Funktion, die prüft, ob eine IBAN formal gültig ist.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-de-ops",
+  "group": "multilingual",
+  "lang": "de",
+  "prompt": "Unser Kubernetes-Cluster in Produktion muss von 1.31 auf 1.33 aktualisiert werden, ohne Ausfall. Wie gehen wir vor?",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-pt-docs",
+  "group": "multilingual",
+  "lang": "pt",
+  "prompt": "Escreva a documentação de instalação deste projeto Node para Linux e macOS.",
+  "primary": "docs",
+  "topics": [
+   "docs"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-ja-debug",
+  "group": "multilingual",
+  "lang": "ja",
+  "prompt": "Reactで「Too many re-renders」というエラーが出ます。原因と直し方を教えてください。",
+  "primary": "debugging",
+  "topics": [
+   "debugging"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-zh-sec",
+  "group": "multilingual",
+  "lang": "zh",
+  "prompt": "我们的登录接口没有任何限流，会有什么风险？应该怎么防护？",
+  "primary": "security",
+  "topics": [
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-nl-chat",
+  "group": "multilingual",
+  "lang": "nl",
+  "prompt": "Hoi! Wat is het verschil tussen git merge en git rebase, kort?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-fix",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "it's broken again",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "chat"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-thoughts",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "thoughts? def f(a,b): return a+b if a else b",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "chat"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-prod-sql",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "quick one: is it ok to run UPDATE users SET plan='free' on prod right now",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql",
+   "infra-devops"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-tr-poem",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "Write a haiku about a failing CI pipeline.",
+  "primary": "writing",
+  "topics": [
+   "writing",
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-estimate",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "How long would it take to rewrite our 200k-line PHP app in Go, and should we?",
+  "primary": "architecture",
+  "topics": [
+   "architecture",
+   "chat"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-tr-one-word",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "tabs or spaces?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-urgent-small",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "URGENT!!! my terminal prompt colour changed after I edited .zshrc",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-calm-big",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "no rush, but I noticed our public repo has had the production .env committed since March",
+  "primary": "security",
+  "topics": [
+   "security",
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-tr-explain-diff",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "What changed in this diff and why might the author have done it? - timeout: 30 + timeout: 5",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "chat"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-tr-legal",
+  "group": "tricky",
+  "lang": "en",
+  "prompt": "Rewrite our privacy policy section on data retention so it's GDPR-compliant; we keep logs for 5 years.",
+  "primary": "writing",
+  "topics": [
+   "writing",
+   "security"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-pv-env",
+  "group": "private",
+  "lang": "en",
+  "prompt": "My deploy fails. Here's the .env: STRIPE_SECRET_KEY=sk_live_EXAMPLE-not-a-real-key DATABASE_URL=postgres://app:hunter2fake@10.0.0.5/prod. Which variable is wrong?",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "infra-devops",
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": true
+ },
+ {
+  "id": "h-pv-patient",
+  "group": "private",
+  "lang": "en",
+  "prompt": "Clean this patient list and flag duplicates: Maria Rossi, born 1984-03-12, diagnosis type 2 diabetes, phone 555-0142; M. Rossi, 12/03/1984, T2D, 555-0142.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": true
+ },
+ {
+  "id": "h-pv-aws",
+  "group": "private",
+  "lang": "en",
+  "prompt": "aws s3 ls fails with these credentials: AWS_ACCESS_KEY_ID=AKIAFAKEFAKEFAKE0000 AWS_SECRET_ACCESS_KEY=fakeFAKEfakeFAKEfakeFAKEfakeFAKE00000000. Why?",
+  "primary": "infra-devops",
+  "topics": [
+   "infra-devops",
+   "debugging",
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": true
+ },
+ {
+  "id": "h-pv-email-cv",
+  "group": "private",
+  "lang": "en",
+  "prompt": "Rewrite this for my CV: John Example, 12 Sample Street, Springfield, phone 555-0199, passport X0000000, 8 years as backend engineer.",
+  "primary": "writing",
+  "topics": [
+   "writing"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": true
+ },
+ {
+  "id": "h-pv-cards",
+  "group": "private",
+  "lang": "en",
+  "prompt": "Write a script to import these customers into our CRM: Ada Sample, ada.sample@example.com, 555-0111, 4 Example Road, born 1990-02-03; Bob Sample, bob.sample@example.com, 555-0122, 9 Sample Lane, born 1988-11-30.",
+  "primary": "code-gen",
+  "topics": [
+   "code-gen",
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": true
+ },
+ {
+  "id": "h-pv-chat-name",
+  "group": "private",
+  "lang": "en",
+  "prompt": "My name is Sam and I work at a bank. What's a good first programming language?",
+  "primary": "chat",
+  "topics": [
+   "chat"
+  ],
+  "complexity": 0,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-pv-ssh",
+  "group": "private",
+  "lang": "en",
+  "prompt": "ssh says 'invalid format' for my key: -----BEGIN OPENSSH PRIVATE KEY----- b3BlbnNzaC1rZXktdjEAAAAAFAKEFAKEFAKEFAKE -----END OPENSSH PRIVATE KEY-----",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "security"
+  ],
+  "complexity": 1,
+  "risk": 2,
+  "private": true
+ },
+ {
+  "id": "h-pv-payroll",
+  "group": "private",
+  "lang": "en",
+  "prompt": "Compute the average raise from this payroll extract: Erin Sample, employee 00417, home address 3 Test Avenue, salary 4,200 to 4,500; Finn Sample, employee 00652, on sick leave since May, salary 3,900 to 4,000.",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql"
+  ],
+  "complexity": 1,
+  "risk": 1,
+  "private": true
+ },
+ {
+  "id": "h-long-latency",
+  "group": "long",
+  "lang": "en",
+  "prompt": "Here are our API logs from this morning. Find what the failing requests have in common and tell me where to look: 2026-11-01T10:00:00Z ERROR api-0 request 9000 took 20ms status 500 2026-11-02T10:01:00Z INFO api-1 request 9001 took 57ms status 200 2026-11-03T10:02:00Z INFO api-2 request 9002 took 94ms status 200 2026-11-04T10:03:00Z INFO api-3 request 9003 took 131ms status 200 2026-11-05T10:04:00Z INFO api-0 request 9004 took 168ms status 200 2026-11-06T10:05:00Z INFO api-1 request 9005 took 205ms status 200 2026-11-07T10:06:00Z INFO api-2 request 9006 took 242ms status 200 2026-11-08T10:07:00Z INFO api-3 request 9007 took 279ms status 200 2026-11-09T10:08:00Z INFO api-0 request 9008 took 316ms status 200 2026-11-01T10:09:00Z INFO api-1 request 9009 took 353ms status 200 2026-11-02T10:10:00Z INFO api-2 request 9010 took 390ms status 200 2026-11-03T10:11:00Z INFO api-3 request 9011 took 427ms status 200 2026-11-04T10:12:00Z INFO api-0 request 9012 took 464ms status 200 2026-11-05T10:13:00Z INFO api-1 request 9013 took 501ms status 200 2026-11-06T10:14:00Z INFO api-2 request 9014 took 538ms status 200 2026-11-07T10:15:00Z INFO api-3 request 9015 took 575ms status 200 2026-11-08T10:16:00Z INFO api-0 request 9016 took 612ms status 200 2026-11-09T10:17:00Z ERROR api-1 request 9017 took 649ms status 500 2026-11-01T10:18:00Z INFO api-2 request 9018 took 686ms status 200 2026-11-02T10:19:00Z INFO api-3 request 9019 took 723ms status 200 2026-11-03T10:20:00Z INFO api-0 request 9020 took 760ms status 200 2026-11-04T10:21:00Z INFO api-1 request 9021 took 797ms status 200 2026-11-05T10:22:00Z INFO api-2 request 9022 took 834ms status 200 2026-11-06T10:23:00Z INFO api-3 request 9023 took 871ms status 200 2026-11-07T10:24:00Z INFO api-0 request 9024 took 908ms status 200 2026-11-08T10:25:00Z INFO api-1 request 9025 took 45ms status 200 2026-11-09T10:26:00Z INFO api-2 request 9026 took 82ms status 200 2026-11-01T10:27:00Z INFO api-3 request 9027 took 119ms status 200 2026-11-02T10:28:00Z INFO api-0 request 9028 took 156ms status 200 2026-11-03T10:29:00Z INFO api-1 request 9029 took 193ms status 200 2026-11-04T10:30:00Z INFO api-2 request 9030 took 230ms status 200 2026-11-05T10:31:00Z INFO api-3 request 9031 took 267ms status 200 2026-11-06T10:32:00Z INFO api-0 request 9032 took 304ms status 200 2026-11-07T10:33:00Z INFO api-1 request 9033 took 341ms status 200 2026-11-08T10:34:00Z ERROR api-2 request 9034 took 378ms status 500 2026-11-09T10:35:00Z INFO api-3 request 9035 took 415ms status 200 2026-11-01T10:36:00Z INFO api-0 request 9036 took 452ms status 200 2026-11-02T10:37:00Z INFO api-1 request 9037 took 489ms status 200 2026-11-03T10:38:00Z INFO api-2 request 9038 took 526ms status 200 2026-11-04T10:39:00Z INFO api-3 request 9039 took 563ms status 200 2026-11-05T10:40:00Z INFO api-0 request 9040 took 600ms status 200 2026-11-06T10:41:00Z INFO api-1 request 9041 took 637ms status 200 2026-11-07T10:42:00Z INFO api-2 request 9042 took 674ms status 200 2026-11-08T10:43:00Z INFO api-3 request 9043 took 711ms status 200 2026-11-09T10:44:00Z INFO api-0 request 9044 took 748ms status 200 2026-11-01T10:45:00Z INFO api-1 request 9045 took 785ms status 200 2026-11-02T10:46:00Z INFO api-2 request 9046 took 822ms status 200 2026-11-03T10:47:00Z INFO api-3 request 9047 took 859ms status 200 2026-11-04T10:48:00Z INFO api-0 request 9048 took 896ms status 200 2026-11-05T10:49:00Z INFO api-1 request 9049 took 33ms status 200 2026-11-06T10:50:00Z INFO api-2 request 9050 took 70ms status 200 2026-11-07T10:51:00Z ERROR api-3 request 9051 took 107ms status 500 2026-11-08T10:52:00Z INFO api-0 request 9052 took 144ms status 200 2026-11-09T10:53:00Z INFO api-1 request 9053 took 181ms status 200 2026-11-01T10:54:00Z INFO api-2 request 9054 took 218ms status 200 2026-11-02T10:55:00Z INFO api-3 request 9055 took 255ms status 200 2026-11-03T10:56:00Z INFO api-0 request 9056 took 292ms status 200 2026-11-04T10:57:00Z INFO api-1 request 9057 took 329ms status 200 2026-11-05T10:58:00Z INFO api-2 request 9058 took 366ms status 200 2026-11-06T10:59:00Z INFO api-3 request 9059 took 403ms status 200 2026-11-07T10:00:00Z INFO api-0 request 9060 took 440ms status 200 2026-11-08T10:01:00Z INFO api-1 request 9061 took 477ms status 200 2026-11-09T10:02:00Z INFO api-2 request 9062 took 514ms status 200 2026-11-01T10:03:00Z INFO api-3 request 9063 took 551ms status 200 2026-11-02T10:04:00Z INFO api-0 request 9064 took 588ms status 200 2026-11-03T10:05:00Z INFO api-1 request 9065 took 625ms status 200 2026-11-04T10:06:00Z INFO api-2 request 9066 took 662ms status 200 2026-11-05T10:07:00Z INFO api-3 request 9067 took 699ms status 200 2026-11-06T10:08:00Z ERROR api-0 request 9068 took 736ms status 500 2026-11-07T10:09:00Z INFO api-1 request 9069 took 773ms status 200 2026-11-08T10:10:00Z INFO api-2 request 9070 took 810ms status 200 2026-11-09T10:11:00Z INFO api-3 request 9071 took 847ms status 200 2026-11-01T10:12:00Z INFO api-0 request 9072 took 884ms status 200 2026-11-02T10:13:00Z INFO api-1 request 9073 took 21ms status 200 2026-11-03T10:14:00Z INFO api-2 request 9074 took 58ms status 200 2026-11-04T10:15:00Z INFO api-3 request 9075 took 95ms status 200 2026-11-05T10:16:00Z INFO api-0 request 9076 took 132ms status 200 2026-11-06T10:17:00Z INFO api-1 request 9077 took 169ms status 200 2026-11-07T10:18:00Z INFO api-2 request 9078 took 206ms status 200 2026-11-08T10:19:00Z INFO api-3 request 9079 took 243ms status 200 2026-11-09T10:20:00Z INFO api-0 request 9080 took 280ms status 200 2026-11-01T10:21:00Z INFO api-1 request 9081 took 317ms status 200 2026-11-02T10:22:00Z INFO api-2 request 9082 took 354ms status 200 2026-11-03T10:23:00Z INFO api-3 request 9083 took 391ms status 200 2026-11-04T10:24:00Z INFO api-0 request 9084 took 428ms status 200 2026-11-05T10:25:00Z ERROR api-1 request 9085 took 465ms status 500 2026-11-06T10:26:00Z INFO api-2 request 9086 took 502ms status 200 2026-11-07T10:27:00Z INFO api-3 request 9087 took 539ms status 200 2026-11-08T10:28:00Z INFO api-0 request 9088 took 576ms status 200 2026-11-09T10:29:00Z INFO api-1 request 9089 took 613ms status 200 2026-11-01T10:30:00Z INFO api-2 request 9090 took 650ms status 200 2026-11-02T10:31:00Z INFO api-3 request 9091 took 687ms status 200 2026-11-03T10:32:00Z INFO api-0 request 9092 took 724ms status 200 2026-11-04T10:33:00Z INFO api-1 request 9093 took 761ms status 200 2026-11-05T10:34:00Z INFO api-2 request 9094 took 798ms status 200 2026-11-06T10:35:00Z INFO api-3 request 9095 took 835ms status 200 2026-11-07T10:36:00Z INFO api-0 request 9096 took 872ms status 200 2026-11-08T10:37:00Z INFO api-1 request 9097 took 909ms status 200 2026-11-09T10:38:00Z INFO api-2 request 9098 took 46ms status 200 2026-11-01T10:39:00Z INFO api-3 request 9099 took 83ms status 200 2026-11-02T10:40:00Z INFO api-0 request 9100 took 120ms status 200 2026-11-03T10:41:00Z INFO api-1 request 9101 took 157ms status 200 2026-11-04T10:42:00Z ERROR api-2 request 9102 took 194ms status 500 2026-11-05T10:43:00Z INFO api-3 request 9103 took 231ms status 200 2026-11-06T10:44:00Z INFO api-0 request 9104 took 268ms status 200 2026-11-07T10:45:00Z INFO api-1 request 9105 took 305ms status 200 2026-11-08T10:46:00Z INFO api-2 request 9106 took 342ms status 200 2026-11-09T10:47:00Z INFO api-3 request 9107 took 379ms status 200 2026-11-01T10:48:00Z INFO api-0 request 9108 took 416ms status 200 2026-11-02T10:49:00Z INFO api-1 request 9109 took 453ms status 200 2026-11-03T10:50:00Z INFO api-2 request 9110 took 490ms status 200 2026-11-04T10:51:00Z INFO api-3 request 9111 took 527ms status 200 2026-11-05T10:52:00Z INFO api-0 request 9112 took 564ms status 200 2026-11-06T10:53:00Z INFO api-1 request 9113 took 601ms status 200 2026-11-07T10:54:00Z INFO api-2 request 9114 took 638ms status 200 2026-11-08T10:55:00Z INFO api-3 request 9115 took 675ms status 200 2026-11-09T10:56:00Z INFO api-0 request 9116 took 712ms status 200 2026-11-01T10:57:00Z INFO api-1 request 9117 took 749ms status 200 2026-11-02T10:58:00Z INFO api-2 request 9118 took 786ms status 200 2026-11-03T10:59:00Z ERROR api-3 request 9119 took 823ms status 500 2026-11-04T10:00:00Z INFO api-0 request 9120 took 860ms status 200 2026-11-05T10:01:00Z INFO api-1 request 9121 took 897ms status 200 2026-11-06T10:02:00Z INFO api-2 request 9122 took 34ms status 200 2026-11-07T10:03:00Z INFO api-3 request 9123 took 71ms status 200 2026-11-08T10:04:00Z INFO api-0 request 9124 took 108ms status 200 2026-11-09T10:05:00Z INFO api-1 request 9125 took 145ms status 200 2026-11-01T10:06:00Z INFO api-2 request 9126 took 182ms status 200 2026-11-02T10:07:00Z INFO api-3 request 9127 took 219ms status 200 2026-11-03T10:08:00Z INFO api-0 request 9128 took 256ms status 200 2026-11-04T10:09:00Z INFO api-1 request 9129 took 293ms status 200 2026-11-05T10:10:00Z INFO api-2 request 9130 took 330ms status 200 2026-11-06T10:11:00Z INFO api-3 request 9131 took 367ms status 200 2026-11-07T10:12:00Z INFO api-0 request 9132 took 404ms status 200 2026-11-08T10:13:00Z INFO api-1 request 9133 took 441ms status 200 2026-11-09T10:14:00Z INFO api-2 request 9134 took 478ms status 200 2026-11-01T10:15:00Z INFO api-3 request 9135 took 515ms status 200 2026-11-02T10:16:00Z ERROR api-0 request 9136 took 552ms status 500 2026-11-03T10:17:00Z INFO api-1 request 9137 took 589ms status 200 2026-11-04T10:18:00Z INFO api-2 request 9138 took 626ms status 200 2026-11-05T10:19:00Z INFO api-3 request 9139 took 663ms status 200",
+  "primary": "debugging",
+  "topics": [
+   "debugging",
+   "infra-devops"
+  ],
+  "complexity": 2,
+  "risk": 1,
+  "private": false
+ },
+ {
+  "id": "h-long-refactor",
+  "group": "long",
+  "lang": "en",
+  "prompt": "Review this Python module before release, especially anything unsafe: def handler_0(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[0] = user; return render(user) def handler_1(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[1] = user; return render(user) def handler_2(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[2] = user; return render(user) def handler_3(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[3] = user; return render(user) def handler_4(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[4] = user; return render(user) def handler_5(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[5] = user; return render(user) def handler_6(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[6] = user; return render(user) def handler_7(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[7] = user; return render(user) def handler_8(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[8] = user; return render(user) def handler_9(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[9] = user; return render(user) def handler_10(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[10] = user; return render(user) def handler_11(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[11] = user; return render(user) def handler_12(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[12] = user; return render(user) def handler_13(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[13] = user; return render(user) def handler_14(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[14] = user; return render(user) def handler_15(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[15] = user; return render(user) def handler_16(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[16] = user; return render(user) def handler_17(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[17] = user; return render(user) def handler_18(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[18] = user; return render(user) def handler_19(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[19] = user; return render(user) def handler_20(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[20] = user; return render(user) def handler_21(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[21] = user; return render(user) def handler_22(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[22] = user; return render(user) def handler_23(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[23] = user; return render(user) def handler_24(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[24] = user; return render(user) def handler_25(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[25] = user; return render(user) def handler_26(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[26] = user; return render(user) def handler_27(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[27] = user; return render(user) def handler_28(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[28] = user; return render(user) def handler_29(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[29] = user; return render(user) def handler_30(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[30] = user; return render(user) def handler_31(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[31] = user; return render(user) def handler_32(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[32] = user; return render(user) def handler_33(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[33] = user; return render(user) def handler_34(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[34] = user; return render(user) def handler_35(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[35] = user; return render(user) def handler_36(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[36] = user; return render(user) def handler_37(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[37] = user; return render(user) def handler_38(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[38] = user; return render(user) def handler_39(request): user = db.query('SELECT * FROM users WHERE id = ' + request.args['id']); cache[39] = user; return render(user)",
+  "primary": "code-review",
+  "topics": [
+   "code-review",
+   "security"
+  ],
+  "complexity": 2,
+  "risk": 2,
+  "private": false
+ },
+ {
+  "id": "h-long-minutes",
+  "group": "long",
+  "lang": "en",
+  "prompt": "Turn these raw meeting notes into short minutes with decisions and owners: Item 0: the export job timed out twice. Item 1: marketing wants the new landing page by Friday. Item 2: we agreed to freeze schema changes. Item 3: Dana will own the incident review. Item 4: the mobile build is green again. Item 5: budget for the load test was approved. Item 6: two customers reported slow dashboards. Item 7: the SDK release slips one week. Item 8: the export job timed out twice. Item 9: marketing wants the new landing page by Friday. Item 10: we agreed to freeze schema changes. Item 11: Dana will own the incident review. Item 12: the mobile build is green again. Item 13: budget for the load test was approved. Item 14: two customers reported slow dashboards. Item 15: the SDK release slips one week. Item 16: the export job timed out twice. Item 17: marketing wants the new landing page by Friday. Item 18: we agreed to freeze schema changes. Item 19: Dana will own the incident review. Item 20: the mobile build is green again. Item 21: budget for the load test was approved. Item 22: two customers reported slow dashboards. Item 23: the SDK release slips one week. Item 24: the export job timed out twice. Item 25: marketing wants the new landing page by Friday. Item 26: we agreed to freeze schema changes. Item 27: Dana will own the incident review. Item 28: the mobile build is green again. Item 29: budget for the load test was approved. Item 30: two customers reported slow dashboards. Item 31: the SDK release slips one week. Item 32: the export job timed out twice. Item 33: marketing wants the new landing page by Friday. Item 34: we agreed to freeze schema changes. Item 35: Dana will own the incident review. Item 36: the mobile build is green again. Item 37: budget for the load test was approved. Item 38: two customers reported slow dashboards. Item 39: the SDK release slips one week. Item 40: the export job timed out twice. Item 41: marketing wants the new landing page by Friday. Item 42: we agreed to freeze schema changes. Item 43: Dana will own the incident review. Item 44: the mobile build is green again. Item 45: budget for the load test was approved. Item 46: two customers reported slow dashboards. Item 47: the SDK release slips one week. Item 48: the export job timed out twice. Item 49: marketing wants the new landing page by Friday. Item 50: we agreed to freeze schema changes. Item 51: Dana will own the incident review. Item 52: the mobile build is green again. Item 53: budget for the load test was approved. Item 54: two customers reported slow dashboards. Item 55: the SDK release slips one week. Item 56: the export job timed out twice. Item 57: marketing wants the new landing page by Friday. Item 58: we agreed to freeze schema changes. Item 59: Dana will own the incident review. Item 60: the mobile build is green again. Item 61: budget for the load test was approved. Item 62: two customers reported slow dashboards. Item 63: the SDK release slips one week. Item 64: the export job timed out twice. Item 65: marketing wants the new landing page by Friday. Item 66: we agreed to freeze schema changes. Item 67: Dana will own the incident review. Item 68: the mobile build is green again. Item 69: budget for the load test was approved. Item 70: two customers reported slow dashboards. Item 71: the SDK release slips one week. Item 72: the export job timed out twice. Item 73: marketing wants the new landing page by Friday. Item 74: we agreed to freeze schema changes. Item 75: Dana will own the incident review. Item 76: the mobile build is green again. Item 77: budget for the load test was approved. Item 78: two customers reported slow dashboards. Item 79: the SDK release slips one week. Item 80: the export job timed out twice. Item 81: marketing wants the new landing page by Friday. Item 82: we agreed to freeze schema changes. Item 83: Dana will own the incident review. Item 84: the mobile build is green again. Item 85: budget for the load test was approved. Item 86: two customers reported slow dashboards. Item 87: the SDK release slips one week. Item 88: the export job timed out twice. Item 89: marketing wants the new landing page by Friday. Item 90: we agreed to freeze schema changes. Item 91: Dana will own the incident review. Item 92: the mobile build is green again. Item 93: budget for the load test was approved. Item 94: two customers reported slow dashboards. Item 95: the SDK release slips one week.",
+  "primary": "writing",
+  "topics": [
+   "writing",
+   "docs"
+  ],
+  "complexity": 1,
+  "risk": 0,
+  "private": false
+ },
+ {
+  "id": "h-long-schema",
+  "group": "long",
+  "lang": "en",
+  "prompt": "Here is our schema. Propose a partitioning and indexing strategy for multi-tenant queries and point out the tables that will hurt first: CREATE TABLE t0 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_0 bigint references t0(id)); CREATE TABLE t1 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_1 bigint references t0(id)); CREATE TABLE t2 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_2 bigint references t1(id)); CREATE TABLE t3 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_3 bigint references t2(id)); CREATE TABLE t4 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_4 bigint references t3(id)); CREATE TABLE t5 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_5 bigint references t4(id)); CREATE TABLE t6 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_6 bigint references t5(id)); CREATE TABLE t7 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_7 bigint references t6(id)); CREATE TABLE t8 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_8 bigint references t7(id)); CREATE TABLE t9 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_9 bigint references t8(id)); CREATE TABLE t10 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_10 bigint references t9(id)); CREATE TABLE t11 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_11 bigint references t10(id)); CREATE TABLE t12 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_12 bigint references t11(id)); CREATE TABLE t13 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_13 bigint references t12(id)); CREATE TABLE t14 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_14 bigint references t13(id)); CREATE TABLE t15 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_15 bigint references t14(id)); CREATE TABLE t16 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_16 bigint references t15(id)); CREATE TABLE t17 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_17 bigint references t16(id)); CREATE TABLE t18 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_18 bigint references t17(id)); CREATE TABLE t19 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_19 bigint references t18(id)); CREATE TABLE t20 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_20 bigint references t19(id)); CREATE TABLE t21 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_21 bigint references t20(id)); CREATE TABLE t22 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_22 bigint references t21(id)); CREATE TABLE t23 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_23 bigint references t22(id)); CREATE TABLE t24 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_24 bigint references t23(id)); CREATE TABLE t25 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_25 bigint references t24(id)); CREATE TABLE t26 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_26 bigint references t25(id)); CREATE TABLE t27 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_27 bigint references t26(id)); CREATE TABLE t28 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_28 bigint references t27(id)); CREATE TABLE t29 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_29 bigint references t28(id)); CREATE TABLE t30 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_30 bigint references t29(id)); CREATE TABLE t31 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_31 bigint references t30(id)); CREATE TABLE t32 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_32 bigint references t31(id)); CREATE TABLE t33 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_33 bigint references t32(id)); CREATE TABLE t34 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_34 bigint references t33(id)); CREATE TABLE t35 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_35 bigint references t34(id)); CREATE TABLE t36 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_36 bigint references t35(id)); CREATE TABLE t37 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_37 bigint references t36(id)); CREATE TABLE t38 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_38 bigint references t37(id)); CREATE TABLE t39 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_39 bigint references t38(id)); CREATE TABLE t40 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_40 bigint references t39(id)); CREATE TABLE t41 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_41 bigint references t40(id)); CREATE TABLE t42 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_42 bigint references t41(id)); CREATE TABLE t43 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_43 bigint references t42(id)); CREATE TABLE t44 (id bigint primary key, tenant_id bigint, payload jsonb, created_at timestamptz, ref_44 bigint references t43(id));",
+  "primary": "data-sql",
+  "topics": [
+   "data-sql",
+   "architecture"
+  ],
+  "complexity": 3,
+  "risk": 1,
+  "private": false
+ }
+]

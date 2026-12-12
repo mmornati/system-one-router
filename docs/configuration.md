@@ -37,10 +37,10 @@ chat models.
 | `est_output_tokens` | `[300, 800, 2000, 4000]` | Output size used in the cost estimate, by complexity |
 | `load_penalty` | `0.25` | +25% effective cost per in-flight request on a model |
 | `sticky_ttl` | `2h` | How long a conversation keeps its model |
-| `fallback_model` | `anthropic/claude-sonnet-5` | Used when the decision call fails or times out |
+| `fallback_model` | `anthropic/claude-sonnet-5.5` | Used when the decision call fails or times out |
 | `explore` | `0` | Chance to try a cheaper model just below the floor. See [exploration](how-it-works.md#exploration) |
 | `retries` | `2` | On 429/5xx, try the next-best models |
-| `reasoning_effort` | `[low, low, medium, high]` | By complexity, only if the client didn't set one |
+| `reasoning_effort` | `[none, low, medium, high]` | By complexity, only if the client didn't set one. `none` at complexity 0: cheap models spend up to 5.5× the visible answer on thinking at `low` (`bench/reasoning-check.ts`) |
 | `check.*` | disabled | See [Check and escalate](check-and-escalate.md) |
 
 ## `anthropic`
@@ -56,15 +56,18 @@ chat models.
 Each entry in `models` has:
 
 ```yaml
-- id: deepseek/deepseek-v4.1-flash
-  price: {in: 0.04, out: 0.64}   # $ per million tokens (refreshed live if refresh_prices)
+- id: deepseek/deepseek-v4.1-flash-1017
+  price: {in: 0.045, out: 0.25}  # $ per million tokens (refreshed live if refresh_prices)
   context: 1048576
   tools: true
   vision: true
   default_skill: 0.60            # used for topics without an explicit skill
   skills: {chat: 0.80, docs: 0.70, code-gen: 0.70, debugging: 0.62}
   # optional:
-  # output_multiplier: 3         # model that thinks a lot even on trivial prompts
+  # output_multiplier: 3         # model that thinks a lot; not applied when the routed effort is "none"
+  # min_reasoning_effort: low    # reasoning cannot be turned off (Sonnet 5.5, Opus 5.5): "none" is raised to this
+  # price: {in: 0.03, out: 0.13, tiers: [{min_prompt_tokens: 32000, in: 0.10, out: 0.40}]}   # long-prompt prices,
+  #                              # read from OpenRouter with the base price when refresh_prices is on
   # daily_budget_usd: 10
   # base_url: http://127.0.0.1:11434/v1   # local OpenAI-compatible runtime (Ollama, LM Studio, mlx_lm.server)
   # local: true

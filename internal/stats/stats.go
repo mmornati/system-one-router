@@ -296,7 +296,8 @@ func processLine(line []byte, since time.Time, st *Stats, models map[string]*mod
 			if priciest != nil && (d.PromptTokens > 0 || d.CompletionTokens > 0) {
 				st.Savings.ActualCostUSD += d.CostUSD
 				if !escalated { // the priciest model would have answered once
-					st.Savings.CounterfactualCostUSD += (float64(d.PromptTokens)*priciest.Price.In + float64(d.CompletionTokens)*priciest.Price.Out) / 1e6
+					pin, pout := priciest.Price.At(int(d.PromptTokens))
+					st.Savings.CounterfactualCostUSD += (float64(d.PromptTokens)*pin + float64(d.CompletionTokens)*pout) / 1e6
 				}
 			}
 		}

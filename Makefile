@@ -28,4 +28,5 @@ refit: # propose skill updates from data/decisions.jsonl (report only; add ARGS=
 site: # publish the newest benchmark report to site/ (deployed by .github/workflows/pages.yml)
 	@latest=$$(ls -t bench/results/bench-*.html | head -1); \
 	cp "$$latest" site/index.html; cp "$${latest%.html}.json" site/bench.json; \
+	perl -0pi -e 's{</style></head>}{</style>  <!-- Page views, counted without cookies on the author\x27s server (see /system-one-router/hit.js). -->\n  <script src="/system-one-router/hit.js" defer></script>\n</head>}' site/index.html; \
 	echo "site/ updated from $$latest"

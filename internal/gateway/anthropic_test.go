@@ -144,13 +144,13 @@ func TestMessagesAutoRoutes(t *testing.T) {
 	res := postH(t, e.gw.URL+"/v1/messages", `{"model":"auto","max_tokens":32,"messages":[{"role":"user","content":"hello!"}]}`, nil)
 	b, _ := io.ReadAll(res.Body)
 	h := res.Header
-	if res.StatusCode != 200 || h.Get("X-Router-Model") != "qwen/qwen3.7-flash" || h.Get("X-Router-Reason") == "" || h.Get("X-Router-Topic") != "chat" ||
+	if res.StatusCode != 200 || h.Get("X-Router-Model") != "deepseek/deepseek-v4.1-flash-1017" || h.Get("X-Router-Reason") == "" || h.Get("X-Router-Topic") != "chat" ||
 		h.Get("X-Router-Complexity") != "0" || h.Get("X-Router-Risk") != "1" || h.Get("X-Router-Request-Id") == "" ||
-		!strings.Contains(string(b), "answer from qwen/qwen3.7-flash") {
+		!strings.Contains(string(b), "answer from deepseek/deepseek-v4.1-flash-1017") {
 		t.Fatalf("status %d headers %v body %s", res.StatusCode, h, b)
 	}
 	c := e.seen()[0]
-	if c.path != "/messages" || c.body["model"] != "qwen/qwen3.7-flash" || c.body["reasoning"] != nil || c.body["usage"] != nil || c.body["thinking"] != nil {
+	if c.path != "/messages" || c.body["model"] != "deepseek/deepseek-v4.1-flash-1017" || c.body["reasoning"] != nil || c.body["usage"] != nil || c.body["thinking"] != nil {
 		t.Fatalf("upstream call: %s %v", c.path, c.body)
 	}
 	chats := events(t, e.log, "chat")
@@ -171,22 +171,22 @@ func TestMessagesPassThroughAndAliases(t *testing.T) {
 	e = newAnthropicServer(t, "", func(c *config.Config, _ *decision.Selector) { c.Anthropic.AutoModels = []string{"claude-*"} })
 	res = postH(t, e.gw.URL+"/v1/messages", `{"model":"claude-sonnet-4-5","messages":[{"role":"user","content":"hello!"}]}`, nil)
 	io.ReadAll(res.Body)
-	if res.Header.Get("X-Router-Model") != "qwen/qwen3.7-flash" || e.seen()[0].body["model"] != "qwen/qwen3.7-flash" {
+	if res.Header.Get("X-Router-Model") != "deepseek/deepseek-v4.1-flash-1017" || e.seen()[0].body["model"] != "deepseek/deepseek-v4.1-flash-1017" {
 		t.Fatalf("alias not routed: %v %v", res.Header, e.seen()[0].body)
 	}
-	res = postH(t, e.gw.URL+"/v1/messages", `{"model":"openai/gpt-5.6-luna","messages":[{"role":"user","content":"hello!"}]}`, nil)
+	res = postH(t, e.gw.URL+"/v1/messages", `{"model":"openai/gpt-6-luna","messages":[{"role":"user","content":"hello!"}]}`, nil)
 	io.ReadAll(res.Body)
-	if res.Header.Get("X-Router-Model") != "" || e.seen()[1].body["model"] != "openai/gpt-5.6-luna" {
+	if res.Header.Get("X-Router-Model") != "" || e.seen()[1].body["model"] != "openai/gpt-6-luna" {
 		t.Fatalf("non-matching model routed: %v", res.Header)
 	}
 }
 
 func TestMessagesRetryOnRateLimit(t *testing.T) {
-	e := newAnthropicServer(t, "qwen/qwen3.7-flash", nil)
+	e := newAnthropicServer(t, "deepseek/deepseek-v4.1-flash-1017", nil)
 	res := postH(t, e.gw.URL+"/v1/messages", `{"model":"auto","messages":[{"role":"user","content":"hello!"}]}`, nil)
 	io.ReadAll(res.Body)
 	calls := e.seen()
-	if res.StatusCode != 200 || res.Header.Get("X-Router-Failed") != "qwen/qwen3.7-flash" || len(calls) != 2 ||
+	if res.StatusCode != 200 || res.Header.Get("X-Router-Failed") != "deepseek/deepseek-v4.1-flash-1017" || len(calls) != 2 ||
 		calls[1].path != "/messages" || res.Header.Get("X-Router-Model") != calls[1].body["model"] {
 		t.Fatalf("status %d headers %v calls %d", res.StatusCode, res.Header, len(calls))
 	}
@@ -199,7 +199,7 @@ func TestMessagesStreamingMetered(t *testing.T) {
 	if !strings.Contains(string(b), "event: message_stop") || !strings.HasPrefix(res.Header.Get("Content-Type"), "text/event-stream") {
 		t.Fatalf("stream: %v %s", res.Header, b)
 	}
-	if got := e.rt.Tracker.Spent("qwen/qwen3.7-flash"); got != 0.003 {
+	if got := e.rt.Tracker.Spent("deepseek/deepseek-v4.1-flash-1017"); got != 0.003 {
 		t.Fatalf("spend: %v", got)
 	}
 	chats := waitForLog(t, e.log, 1)
@@ -292,7 +292,7 @@ func TestMessagesCheckSkipsTruncated(t *testing.T) {
 	t.Cleanup(jev.Close)
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"type": "message", "role": "assistant", "model": "qwen/qwen3.7-flash",
+		json.NewEncoder(w).Encode(map[string]any{"type": "message", "role": "assistant", "model": "deepseek/deepseek-v4.1-flash-1017",
 			"content": []any{map[string]any{"type": "text", "text": "cut off mid-s"}}, "stop_reason": "max_tokens",
 			"usage": map[string]any{"input_tokens": 12, "output_tokens": 200, "cost": 0.001}})
 	}))
@@ -330,7 +330,8 @@ func TestMessagesCheckEscalates(t *testing.T) {
 	})
 	res := postH(t, e.gw.URL+"/v1/messages", `{"model":"auto","messages":[{"role":"user","content":"hello!"}]}`, nil)
 	b, _ := io.ReadAll(res.Body)
-	const from, to = "qwen/qwen3.7-flash", "anthropic/claude-sonnet-5"
+	// deepseek scores 0.80 on chat, so Sonnet (0.82) is not clearly stronger: the check escalates to Opus
+	const from, to = "deepseek/deepseek-v4.1-flash-1017", "anthropic/claude-opus-5.5"
 	if res.Header.Get("X-Router-Escalated") != from+"->"+to || !strings.Contains(string(b), "answer from "+to) {
 		t.Fatalf("headers %v body %s", res.Header, b)
 	}
@@ -382,9 +383,9 @@ func TestAnthropicStreamUsageMerge(t *testing.T) {
 }
 
 func TestMessagesUpstreamErrorAnthropicShape(t *testing.T) {
-	e := newAnthropicServer(t, "openai/gpt-5.6-luna", nil) // pass-through: one attempt, 429 with no body
+	e := newAnthropicServer(t, "openai/gpt-6-luna", nil) // pass-through: one attempt, 429 with no body
 	for _, stream := range []string{"false", "true"} {
-		res := postH(t, e.gw.URL+"/v1/messages", `{"model":"openai/gpt-5.6-luna","stream":`+stream+`,"messages":[{"role":"user","content":"x"}]}`, nil)
+		res := postH(t, e.gw.URL+"/v1/messages", `{"model":"openai/gpt-6-luna","stream":`+stream+`,"messages":[{"role":"user","content":"x"}]}`, nil)
 		var body struct {
 			Type  string `json:"type"`
 			Error struct{ Type, Message string }

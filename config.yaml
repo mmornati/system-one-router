@@ -33,10 +33,10 @@ routing:
   est_output_tokens: [300, 800, 2000, 4000]
   load_penalty: 0.25                    # +25% effective cost per in-flight request on a model
   sticky_ttl: 2h
-  fallback_model: anthropic/claude-sonnet-5
+  fallback_model: anthropic/claude-sonnet-5.5
   explore: 0                            # 0..1: chance to try a cheaper model just below the floor (complexity<=1, risk 0); data for cmd/refit
   retries: 2                            # on 429/5xx, try the next-best models
-  reasoning_effort: [low, low, medium, high]   # by complexity, only if the client didn't set one
+  reasoning_effort: [none, low, medium, high]  # by complexity, only if the client didn't set one (bench/reasoning-check.ts)
   check:                 # non-streaming "auto" requests: ask the decision model if the answer is good, escalate if not
     enabled: false       # one extra decision call per checked answer (~$0.00004 with Jev)
     threshold: 0.5       # P(answer ok) below this re-sends the request to a stronger model
@@ -61,35 +61,41 @@ topics:
 # Skill values are SEED GUESSES (0..1), not measured. Re-fit them from data/decisions.jsonl outcomes.
 models:
   - id: qwen/qwen3.7-flash
-    price: {in: 0.03, out: 0.13}
+    price:
+      in: 0.03
+      out: 0.13
+      tiers:   # long prompts cost more; refreshed from OpenRouter with the base price
+        - {min_prompt_tokens: 32000, in: 0.10, out: 0.40}
+        - {min_prompt_tokens: 256000, in: 0.20, out: 0.80}
     context: 1000000
     tools: true
     vision: true
-    output_multiplier: 3  # thinks a lot even on trivial prompts (1.8k reasoning tokens for "say hi")
+    output_multiplier: 3  # thinks a lot unless effort is "none": 5.5x the visible answer at "low" (bench/reasoning-check.ts)
     default_skill: 0.45
     skills: {chat: 0.75, writing: 0.60, docs: 0.55}
 
-  - id: deepseek/deepseek-v4.1-flash
-    price: {in: 0.04, out: 0.64}
+  - id: deepseek/deepseek-v4.1-flash-1017
+    price: {in: 0.045, out: 0.25}
     context: 1048576
     tools: true
     vision: true
     default_skill: 0.60
     skills: {chat: 0.80, docs: 0.70, writing: 0.65, code-gen: 0.70, data-sql: 0.66, debugging: 0.62, security: 0.50, architecture: 0.52}
 
-  - id: openai/gpt-5.6-luna
-    price: {in: 0.20, out: 1.20}
+  - id: openai/gpt-6-luna
+    price: {in: 0.10, out: 0.50, tiers: [{min_prompt_tokens: 272000, in: 0.20, out: 0.75}]}
     context: 1050000
     tools: true
     vision: true
     default_skill: 0.68
     skills: {writing: 0.78, docs: 0.76, code-gen: 0.74, code-review: 0.70, infra-devops: 0.72}
 
-  - id: anthropic/claude-sonnet-5
+  - id: anthropic/claude-sonnet-5.5   # reasoning cannot be turned off (lowest effort: low)
     price: {in: 2.00, out: 10.00}
     context: 1000000
     tools: true
     vision: true
+    min_reasoning_effort: low
     default_skill: 0.82
     skills: {code-gen: 0.88, code-review: 0.87, debugging: 0.87, security: 0.84, architecture: 0.82, infra-devops: 0.84, data-sql: 0.84}
 
@@ -98,6 +104,7 @@ models:
     context: 1000000
     tools: true
     vision: true
+    min_reasoning_effort: low
     default_skill: 0.92
     skills: {architecture: 0.96, security: 0.95, code-review: 0.94, debugging: 0.94, code-gen: 0.94}
     daily_budget_usd: 10
