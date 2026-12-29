@@ -3,7 +3,8 @@
 [← Docs index](README.md) · [Live report](https://mmornati.github.io/system-one-router/)
 
 `cmd/bench` runs the 80 labelled prompts in `bench/cases.json` through each decision provider. Newest results:
-[December 2026](#december-2026-hosted-decision-models-controls-a-second-prompt-set). Groups: core dev
+[December 2026](#december-2026-hosted-decision-models-controls-a-second-prompt-set) and
+[six more hosted models](#2026-12-29-six-more-hosted-models). Groups: core dev
 work, multilingual, inputs longer than 512 tokens, tricky/ambiguous, private data. It records:
 
 - the decision: topic + confidence, complexity, risk, private-data probability;
@@ -260,6 +261,67 @@ Controls there: gold $2.00, always Sonnet 5.5 88% adequate at $2.01, always Opus
 - **Caveats.** 80 and 138 prompts; one run each; the temperatures are fitted on the first set; the second set's
   labels are a draft; `risk_offset: -0.3` was tuned for Jev and is applied to everyone; latency is from one
   location on one evening.
+
+### 2026-12-29: six more hosted models
+
+OpenRouter lists 54 decision model slugs now. Six of the new ones were run next to Jev 1.14: successors of models
+already measured (`typesafe/jev-1.16`, `liquid/d1.3`, `nace-ai/drex-max-v2`, `cloudflare/clef-2`,
+`google/gemini-decision-2`) and one new vendor with open weights (`nvidia/nemotron-3.5-decision-8b`). Same 80
+prompts, same price list as the table above (`-config-prices`), temperatures fitted on a first run the same day.
+The [live report](https://mmornati.github.io/system-one-router/) now holds all 28 runs.
+
+```bash
+go run ./cmd/bench -config-prices -reorder \
+  -providers jev-1.14,typesafe/jev-1.16,liquid/d1.3,google/gemini-decision-2,cloudflare/clef-2,nace-ai/drex-max-v2,nvidia/nemotron-3.5-decision-8b \
+  -temperature typesafe/jev-1.16=1.27,liquid/d1.3=0.49,google/gemini-decision-2=0.60,cloudflare/clef-2=0.63,nace-ai/drex-max-v2=0.79,nvidia/nemotron-3.5-decision-8b=1.14
+```
+
+| Model | Topic | Complexity exact | Risk exact | ECE | Route = gold | Adequate (shuffled) | Cheaper / pricier | Est. model cost | Latency p50 | Same topic, options reversed | $ / 1k decisions |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `liquid/d1.3`, T=0.49 | 86% | **72%** | 74% | 0.064 | 62% | 92% (68%) | 6 / 24 | $1.19 | 197 ms | 96% | **$0.010** |
+| Jev 1.14 (run again) | 88% | 68% | 62% | 0.062 | 61% | 95% (69%) | 5 / 26 | $1.46 | 163 ms | 95% | $0.038 |
+| `google/gemini-decision-2`, T=0.60 | 91% | 61% | 75% | 0.056 | 61% | 80% (62%) | 16 / 15 | $0.77 | 184 ms | **100%** | $0.071 |
+| `nace-ai/drex-max-v2`, T=0.79 | 89% | 68% | **79%** | **0.052** | 61% | **99%** (72%) | 1 / 30 | $1.64 | 345 ms | 94% | $0.036 |
+| `cloudflare/clef-2`, T=0.63 | 88% | 70% | 76% | 0.072 | 60% | 95% (69%) | 4 / 28 | $1.42 | **141 ms** | **100%** | $0.210 |
+| `typesafe/jev-1.16`, T=1.27 | **94%** | 71% | 61% | 0.079 | 58% | 94% (70%) | 5 / 29 | $1.49 | 166 ms | 98% | $0.019 |
+| `nvidia/nemotron-3.5-decision-8b`, T=1.14 | 91% | 61% | 74% | 0.061 | 56% | 79% (62%) | 17 / 18 | $0.94 | 246 ms | 96% | $0.062 |
+
+Second prompt set (138 prompts, same temperatures, so out of sample; gold $2.00):
+
+| Model | Topic | Complexity exact | Risk exact | ECE | Route = gold | Adequate (shuffled) | Cheaper / pricier | Est. model cost |
+|---|---|---|---|---|---|---|---|---|
+| `google/gemini-decision-2`, T=0.60 | 89% | **74%** | 70% | **0.047** | **70%** | 87% (64%) | 18 / 24 | $1.86 |
+| `typesafe/jev-1.16`, T=1.27 | 89% | **74%** | 57% | 0.052 | 64% | **96%** (71%) | 6 / 44 | $2.99 |
+| `nvidia/nemotron-3.5-decision-8b`, T=1.14 | 86% | 66% | 70% | 0.087 | 62% | 80% (62%) | 28 / 24 | $1.91 |
+| Jev 1.14 (run again) | 89% | 68% | 61% | 0.057 | 61% | 90% (69%) | 13 / 41 | $2.72 |
+| `liquid/d1.3`, T=0.49 | 87% | 70% | 67% | 0.059 | 57% | 91% (70%) | 12 / 47 | $2.19 |
+| `cloudflare/clef-2`, T=0.63 | **91%** | 67% | **75%** | 0.055 | 56% | **96%** (72%) | 6 / 55 | $3.20 |
+| `nace-ai/drex-max-v2`, T=0.79 | 88% | 62% | 73% | 0.058 | 53% | **96%** (73%) | 6 / 59 | $3.27 |
+
+- **On route match these seven are tied on the first set.** 56% to 62% is five prompts out of 80, and a model moves
+  that much between two runs: a second run the same day, on live prices, gave Jev 1.16 and Nemotron 61% each
+  (58% and 56% here). The order changes on the second set, where `gemini-decision-2` is first (70%) and
+  `drex-max-v2` last (53%). None of them reaches `liquid/d1.3-ultra` (65% and 67%).
+- **Jev 1.16 is a better Jev at half the price.** Against 1.14: topic 94% against 88% on the first set (the tricky
+  group goes from 3 of 7 to 5 of 7), complexity 71% and 74% against 68% and 68%, fewer under-provisioned routes on
+  the second set (6 against 13), $0.019 per 1k decisions against $0.038. Risk is still its weak answer (61% and
+  57%, the lowest here). `~typesafe/jev-latest` has the same price. `config.yaml` still pins 1.13.
+- **`liquid/d1.3` is the cheap one.** $0.010 per 1k decisions, a quarter of `d1.3-ultra`, and the routed cost
+  closest to gold on both sets ($1.19 and $2.19). Like `d1.3-ultra` it needs its temperature: as shipped it is
+  confident on 52% of answers and matches the gold route 42% of the time.
+- **`gemini-decision-2` and Nemotron under-provision.** 16 to 28 prompts go to a model below the floor the labels
+  call for, which is where their low routed cost comes from. Their adequate share (79% to 87%) is at or below
+  "always Sonnet 5.5" (88%), which costs more on the first set ($1.15) and about the same on the second ($2.01).
+  `gemini-decision-1` answered HTTP 404 on this account in the earlier run; version 2 answers.
+- **`drex-max-v2` and `clef-2` are the safe ones, at a price.** One to six under-provisioned routes, the two best
+  risk scores, but they over-provision the most on the second set ($3.27 and $3.20 against a gold cost of $2.00).
+  `drex-max-v2` is faster than `drex-max` (345 ms against 882 ms). `clef-2` is the fastest here and costs $0.21 per
+  1k decisions, six to twenty times the others.
+- **Caveats.** As above, plus: the temperatures come from a single run on the same 80 prompts; the Jev 1.14 row is
+  a new run, not the one in the December table, so compare within this table.
+- **Not measured yet:** `perplexity/guardian-1-decider`, `subquadratic/subq-snap-1.3`, `levanto/sage2`,
+  `langchain/raven-1:free`, `celeris/celeris-1.1-decision`, `morph/prism`, `cloudflare/clairic`,
+  `perplexity/pplx-decider-v1.3:free`.
 
 ### Laya 0.6.0 and VegaML 0.20.8
 
