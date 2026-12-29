@@ -18,6 +18,13 @@
       ("always X", same models shuffled), a fitted temperature per provider, an option-order check and a second
       prompt set of 138 prompts. Also Laya 0.6.0, VegaML 0.20.8, GLiNER2.5-Decide, Strands Decider 2B and d1-Omni-2B.
       → [December 2026](benchmark.md#december-2026-hosted-decision-models-controls-a-second-prompt-set)
+- [x] Six more hosted decision models on both prompt sets (Jev 1.16, `liquid/d1.3`, `gemini-decision-2`,
+      `clef-2`, `drex-max-v2`, `nemotron-3.5-decision-8b`). → [2026-12-29](benchmark.md#2026-12-29-six-more-hosted-models)
+- [ ] Move the pinned decision model from Jev 1.13 to 1.16 (better topic and complexity at half the price per
+      decision; risk no better). Re-check `risk_offset` when doing so.
+- [ ] Measure the eight hosted decision models still not run (listed under
+      [2026-12-29](benchmark.md#2026-12-29-six-more-hosted-models)), Laya 0.7.1 (`score` from the vega engine is now
+      the expected level, the most likely one moved to `level`) and Fastino's GLiDE 0.8B / 2B.
 - [x] Price tiers for long prompts, `reasoning_effort: none` on trivial prompts and `min_reasoning_effort`, after
       measuring what cheap models spend on thinking (`bench/reasoning-check.ts`).
 - [ ] Decide whether `liquid/d1.3-ultra` (T=0.33) replaces Jev as the default decision model. It leads on both
